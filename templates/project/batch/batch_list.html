@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+    <style>
+        /* Custom styling for section headers */
+        .section-header {
+            display: inline-block;
+            margin-right: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 5px 10px;
+        }
+
+        .section-header-number {
+            font-weight: bold;
+            color: #555;
+            margin-right: 5px;
+            display: inline-block;
+            background-color: rgba(216, 78, 34, 1.00); 
+            color: white; /* Text color */
+            width: 30px; /* Adjust size as needed */
+            height: 30px; /* Equal width and height to create a circle */
+            text-align: center; /* Centers the number horizontally */
+            line-height: 30px; /* Centers the number vertically */
+            border-radius: 50%; /* Makes the background circular */
+            margin-right: 10px; /* Space between the number and text */
+            font-weight: bold;
+        }
+
+        .section-header.active {
+            color: rgba(216,78,34,1.00); 
+        }
+
+        .form-section {
+            margin-top: 20px;
+        }
+
+        .next-button {
+            margin-top: 15px;
+            text-align: right;
+            color: rgba(247,202,0,1.00);
+        }
+
+        .form-control {
+            width: 100%;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Link styling for section headers */
+        .section-header a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .section-header a:hover {
+            text-decoration: underline;
+        }
+
+        .section-headers {
+            display: flex;
+            justify-content: space-between; /* Adjusts spacing between headers */
+        }
+
+        .section-header {
+            margin: 0 15px; /* Adds horizontal space between each header */
+            font-size: 16px; /* Optional: Adjusts font size */
+        }
+
+        .section-header a {
+            text-decoration: none; /* Removes underline from links */
+            color: inherit; /* Keeps the color consistent with parent text */
+        }
+
+        .section-header.active {
+            font-weight: bold; /* Optional: Highlights the active section */
+        }
+    </style>
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <!-- Start page title -->
+        <div class="row">
+            <div class="col-12">
+                <!-- <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                    <h4 class="mb-sm-0 font-size-18">{{heading}}</h4>
+
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">{{pageview}}</a></li>
+                            <li class="breadcrumb-item active">{{heading}}</li>
+                        </ol>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="section-headers">
+                            <h4><b>Project Name : {{project_data.name}}</b></h4>
+                            <!-- {% if PM_role == True %}
+                                <span class="section-header">
+                                    <a href="">
+                                        <span class="section-header-number">2</span> Batch
+                                    </a>
+                                </span>
+                                <span class="section-header">
+                                    <a href="">
+                                        <span class="section-header-number">2</span> Location
+                                    </a>
+                                </span>
+                                <span class="section-header">
+                                    <a href="">
+                                        <span class="section-header-number">3</span> Internal Trainer
+                                    </a>
+                                </span>
+                            {% else %}
+                                <span class="section-header active">
+                                    <a href="{% url 'project-add' project_id=project_id %}">
+                                        <span class="section-header-number">1</span> Project Details
+                                    </a>
+                                </span>
+                                <span class="section-header">
+                                    <a href="">
+                                        <span class="section-header-number">2</span> Batch
+                                    </a>
+                                </span>
+                                <span class="section-header">
+                                    <a href="{% url 'donor-add' project_id=project_id %}">
+                                        <span class="section-header-number">3</span> Donor
+                                    </a>
+                                </span>
+                                <span class="section-header">
+                                    <a href="{% url 'staff-add' project_id=project_id %}">
+                                        <span class="section-header-number">4</span> Staff
+                                    </a>
+                                </span>
+                            {% endif %} -->
+                            {% if not PM_role %}
+                            <div class="text-end mb-3">
+                                <a href="{% url 'batch-add' project_id=project_id %}" class="btn btn-primary">
+                                    Add Batch
+                                </a>
+                            </div>
+                            {% endif %}
+                            </div>
+
+                        <!-- Add Batch Button -->
+                        
+                        
+                        <!-- Batch Listing Table -->
+                        {% if data %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Batch ID</th>
+                                        <th>Batch Name</th>
+                                        <th>Component</th>
+                                        <th>Start Size</th>
+                                        <th>Current Size</th>
+                                        <th>FC</th>
+                                        <th>TC</th>
+                                        <th>Status</th>
+                                        <th>Block</th>
+                                        <th>Action</th>
+                                        {% if not PM_role %}
+                                            <th>Location Mapping</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for i in data %}
+                                    <tr>
+                                        <td>{{i.id}}</td>
+                                        <td>{{i.batch_name}}</td>
+                                        <td>{{i.component}}</td>
+                                        <td>{{i.start_size}}</td>
+                                        <td>{{i.current_size}}</td>
+                                        <td>{{i.fc}}</td>
+                                        <td>{{i.tc}}</td>
+                                        <td>{{i.status}}</td>
+                                        <td>{{i.location}}</td>
+                                        <td><a href="{% url 'batch-detail' project_id=project_id batch_id=i.id %}" class="view-btn m-r-10 float-start m-t-10" title data-bs-toggle="tooltip" data-bs-placement="right" aria-label="Edit">
+                                            <i class="icon-pencil"></i>
+                                        </a> </td>
+                                        <!-- <td style="width: 100px">
+                                            <a href="{% url 'batch-detail' project_id=project_id batch_id=i.id %}" class="btn btn-outline-secondary btn-sm edit" title="View">
+                                                <i class="fas fa-pencil-alt"></i>
+                                            </a>
+                                        </td> -->
+                                        {% if not PM_role %}
+                                        <td style="width: 100px">
+                                            <a href="{% url 'batch-location-mapping' project_id=project_id batch_id=i.id %}" class="btn btn-outline-secondary btn-sm" title="View">
+                                                Mapping Here
+                                            </a>
+                                        </td>
+                                        {% endif %}
+                                        
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% include 'partials/pagination.html' %}
+                        {% else %}
+                            <p>No data available in table.</p>
+                        {% endif %}
+                    </div>
+                    {% if not PM_role %}
+                    <div class="row next-button">
+                        <div class="col-md-12 text-end">
+                            <button type="cancel" class="btn btn-warning" onclick="window.location='/project/project-add/{{project_id}}';return false;">Previous</button>
+                            <button type="submit" class="btn btn-primary" onclick="window.location='/project/donor-add/{{project_id}}/'">Next</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div> 
+        </div> 
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2').select2();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <!-- DataTables -->
+    <link href="{% static 'libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'libs/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+    <!-- Responsive datatable examples -->
+    <link href="{% static 'libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}" rel="stylesheet" type="text/css" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="page-title">
+            <div class="row">
+                <div class="col-12 col-sm-6">
+                    <h3>{{ heading }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form class="f1" method="post">
+                            <fieldset style="display:block;">
+                                <div class="row g-4">
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Name:
+                                            <span class="fw-bold">{{ con_detail.name }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Type:
+                                            <span class="fw-bold">{{ con_detail.type }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Major Version:
+                                            <span class="fw-bold">{{ con_detail.major_version|default:"" }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Minor Version:
+                                            <span class="fw-bold">{{ con_detail.minor_version|default:"" }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Tags/Keywords:
+                                            <span class="fw-bold">{% if con_detail.tags.all %} {{ con_detail.tags.all|join:", " }} {% else %} &nbsp; {% endif %}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Duration:
+                                            <span class="fw-bold">{{ con_detail.duration }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            File:
+                                            <span class="fw-bold">{{ con_detail.file }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label">
+                                            Description:
+                                            <span class="fw-bold">{{ con_detail.description|default:'' }}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+            </div>     
+        </div>
+    </div>
+</div>
+{% endblock %}

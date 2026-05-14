@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade-X Mobile Order Document Creator</title>
+    <style>
+        /* =========================
+        GLOBAL RESET
+        ========================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #111;
+            padding: 20px;
+        }
+
+        /* =========================
+        CONTAINER
+        ========================= */
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #fff;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        /* =========================
+        TITLE
+        ========================= */
+        h1 {
+            background: #111;
+            color: #fff;
+            padding: 14px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        /* =========================
+        SECTION STYLE
+        ========================= */
+        .form-section {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* =========================
+        ROW LAYOUT
+        ========================= */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 12px;
+            align-items: flex-end;
+        }
+
+        /* =========================
+        INPUT GROUP
+        ========================= */
+        .stacked-inputs {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        /* =========================
+        INPUTS
+        ========================= */
+        input,
+        select,
+        textarea {
+            padding: 10px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #000;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        /* =========================
+        BUTTONS
+        ========================= */
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #111;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        .submit-button-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        /* =========================
+        MULTI SELECT
+        ========================= */
+        .multi-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .multi-select-display {
+            padding: 10px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .multi-select-display::after {
+            content: "▾";
+            margin-left: auto;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .multi-select-options {
+            position: absolute;
+            top: 105%;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            display: none;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .multi-select-options.open {
+            display: block;
+        }
+
+        .multi-select-search {
+            width: calc(100% - 16px);
+            margin: 8px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .multi-select-options label {
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .multi-select-options label:hover {
+            background: #f1f1f1;
+        }
+
+        .multi-select-options input {
+            margin-right: 8px;
+        }
+
+        /* =========================
+        FULL WIDTH UTIL
+        ========================= */
+        .full-width {
+            flex: 1 1 100%;
+        }
+
+        /* =========================
+        SMALL IMPROVEMENTS
+        ========================= */
+        .placeholder {
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+    <h1>Grade-X Mobile Order Document Creator</h1>
+
+    <!-- SECTION 1 -->
+    <div class="form-section">
+        <div class="form-row">
+            <div class="stacked-inputs">
+                <label for="operation-number">Operation Number</label>
+                <input type="text" id="operation-number">
+            </div>
+
+            <div class="stacked-inputs">
+                <label for="operation-number-2">Operation Number (10 digits)</label>
+                <input type="text" id="operation-number-2" maxlength="10">
+            </div>
+
+            <div class="stacked-inputs operation-name-box">
+                <label for="operation-number-3">Operation Name</label>
+                <input type="text" id="operation-number-3">
+                <input type="hidden" id="operation-name-key">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="stacked-inputs">
+                <label for="existing-document">Existing Document</label>
+                <select id="existing-document">
+                    <option value="">--Select--</option>
+                    <option>E-mob operation</option>
+                    <option>Engine operation</option>
+                    <option>ART</option>
+                    <option>WLO</option>
+                    <option>EXC</option>
+                </select>
+            </div>
+
+            <div class="stacked-inputs version-box">
+                <label for="version">Version</label>
+                <input type="text" id="version">
+            </div>
+
+            <div class="button-box">
+                <button type="button">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="form-section">
+        <div class="form-row">
+            <div class="stacked-inputs">
+                <label>Machine</label>
+                <div class="multi-select-wrapper" id="machine-wrapper">
+                    <div class="multi-select-display placeholder" id="machine-display">Select Machine</div>
+                    <div class="multi-select-options" id="machine-options">
+                        <input type="text" class="multi-select-search" id="machine-search" placeholder="Search machine...">
+                    </div>
+                    <input type="hidden" id="machine">
+                </div>
+            </div>
+
+            <div class="stacked-inputs">
+                <label>Models</label>
+                <div class="multi-select-wrapper" id="models-wrapper">
+                    <div class="multi-select-display placeholder" id="models-display">Select Models</div>
+                    <div class="multi-select-options" id="models-options">
+                        <input type="text" class="multi-select-search" id="models-search" placeholder="Search model...">
+                    </div>
+                    <input type="hidden" id="models">
+                </div>
+            </div>
+
+            <div class="stacked-inputs">
+                <label for="variant">Variant</label>
+                <input type="text" id="variant" list="variant-list">
+            </div>
+
+            <div class="stacked-inputs">
+                <label>User Level</label>
+                <div class="multi-select-wrapper" id="user-level-wrapper">
+                    <div class="multi-select-display placeholder" id="user-level-display">Select User Level</div>
+                    <div class="multi-select-options" id="user-level-options">
+                        <label><input type="checkbox" value="T1"> T1</label>
+                        <label><input type="checkbox" value="T2"> T2</label>
+                        <label><input type="checkbox" value="T3"> T3</label>
+                        <label><input type="checkbox" value="T4"> T4</label>
+                    </div>
+                    <input type="hidden" id="user-level">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="form-section">
+        <div class="form-row">
+            <div class="stacked-inputs">
+                <label>Electrical Architecture</label>
+                <div class="multi-select-wrapper">
+                    <div class="multi-select-display placeholder" id="electrical-architecture-display">Select Electrical Architecture</div>
+                    <div class="multi-select-options" id="electrical-architecture-options"></div>
+                    <input type="hidden" id="electrical-architecture">
+                </div>
+            </div>
+
+            <div class="stacked-inputs">
+                <label>Engine</label>
+                <div class="multi-select-wrapper">
+                    <div class="multi-select-display placeholder" id="engine-display">Select Engine</div>
+                    <div class="multi-select-options" id="engine-options"></div>
+                    <input type="hidden" id="engine">
+                </div>
+            </div>
+
+            <div class="stacked-inputs">
+                <label>Power Train</label>
+                <div class="multi-select-wrapper">
+                    <div class="multi-select-display placeholder" id="power-train-display">Select Power Train</div>
+                    <div class="multi-select-options" id="power-train-options"></div>
+                    <input type="hidden" id="power-train">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="stacked-inputs">
+                <label>Support Platform</label>
+                <div class="multi-select-wrapper">
+                    <div class="multi-select-display placeholder" id="support-platform-display">Select Platform</div>
+                    <div class="multi-select-options" id="support-platform-options"></div>
+                    <input type="hidden" id="support-platform">
+                </div>
+            </div>
+
+            <div class="stacked-inputs">
+                <label>Supported Connections</label>
+                <div class="multi-select-wrapper">
+                    <div class="multi-select-display placeholder" id="supported-connections-display">Select Connection</div>
+                    <div class="multi-select-options" id="supported-connections-options"></div>
+                    <input type="hidden" id="supported-connections">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="stacked-inputs full-width">
+                <label for="variant-description">Variant Description</label>
+                <textarea id="variant-description" rows="4"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="form-section">
+        <div class="form-row">
+            <div class="stacked-inputs full-width">
+                <label for="reference-documents">Reference Documents</label>
+                <input type="text" id="reference-documents">
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="form-section">
+        <div class="form-row">
+            <div class="stacked-inputs full-width">
+                <label for="approved-variants">Approved Variants</label>
+                <input type="text" id="approved-variants">
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="form-section">
+        <div class="form-row">
+            <div class="stacked-inputs">
+                <label for="author">Author</label>
+                <input type="text" id="author">
+            </div>
+
+            <div class="stacked-inputs">
+                <label for="approved-by">Change Description</label>
+                <input type="text" id="approved-by">
+            </div>
+
+            <div class="stacked-inputs">
+                <label for="date-of-approval">Date of Approval</label>
+                <input type="date" id="date-of-approval">
+            </div>
+        </div>
+    </div>
+
+    <div class="submit-button-container">
+        <button type="button" onclick="submitForm()">Next</button>
+    </div>
+</div>
+
+    <script>
+        async function fetchOperationData() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/get_result_data');
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching operation data:', error);
+            }
+        }
+
+        async function fetchModelsData() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/get_models_data');
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching models data:', error);
+            }
+        }
+
+        async function fetchEngineData() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/get_engines');
+                if (!response.ok) throw new Error('Network response was not ok');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching engine data:', error);
+            }
+        }
+
+        function populateMachineField(machineData) {
+            const machineOptions = document.getElementById('machine-options');
+            const searchInput = document.getElementById('machine-search');
+            machineOptions.innerHTML = '';
+            machineOptions.appendChild(searchInput);
+
+            for (const key in machineData) {
+                if (machineData.hasOwnProperty(key)) {
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = key;
+                    checkbox.addEventListener('change', updateMachineDisplay);
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(' ' + key));
+                    machineOptions.appendChild(label);
+                }
+            }
+
+            searchInput.addEventListener('input', function () {
+                const query = this.value.toLowerCase();
+                machineOptions.querySelectorAll('label').forEach(label => {
+                    label.style.display = label.textContent.toLowerCase().includes(query) ? '' : 'none';
+                });
+            });
+
+            updateMachineDisplay();
+        }
+
+        function updateMachineDisplay() {
+            const display = document.getElementById('machine-display');
+            const optionsDiv = document.getElementById('machine-options');
+            const hiddenInput = document.getElementById('machine');
+            const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+            let selectedValues = [];
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedValues.push(cb.value);
+                }
+            });
+
+            if (selectedValues.length === 0) {
+                display.textContent = 'Select Machine';
+                display.classList.add('placeholder');
+                hiddenInput.value = '';
+            } else {
+                display.textContent = selectedValues.join(', ');
+                display.classList.remove('placeholder');
+                hiddenInput.value = selectedValues.join(',');
+            }
+        }
+
+        function setupMachineMultiSelect() {
+            const display = document.getElementById('machine-display');
+            const optionsDiv = document.getElementById('machine-options');
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+                if (optionsDiv.classList.contains('open')) {
+                    document.getElementById('machine-search').focus();
+                }
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        }
+
+        function populateModelsField(modelsData, selectedMachines) {
+            const modelsOptions = document.getElementById('models-options');
+            const searchInput = document.getElementById('models-search');
+
+            // Remember previously checked models
+            const previouslyChecked = new Set(
+                Array.from(modelsOptions.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+            );
+
+            modelsOptions.innerHTML = '';
+            modelsOptions.appendChild(searchInput);
+            searchInput.value = '';
+
+            const allModels = new Set();
+            selectedMachines.forEach(machine => {
+                if (modelsData[machine]) {
+                    modelsData[machine].forEach(model => allModels.add(model));
+                }
+            });
+
+            Array.from(allModels).sort().forEach(model => {
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = model;
+                checkbox.checked = previouslyChecked.has(model);
+                checkbox.addEventListener('change', updateModelsDisplay);
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(' ' + model));
+                modelsOptions.appendChild(label);
+            });
+
+            searchInput.addEventListener('input', function () {
+                const query = this.value.toLowerCase();
+                modelsOptions.querySelectorAll('label').forEach(label => {
+                    label.style.display = label.textContent.toLowerCase().includes(query) ? '' : 'none';
+                });
+            });
+
+            updateModelsDisplay();
+        }
+
+        function updateModelsDisplay() {
+            const display = document.getElementById('models-display');
+            const optionsDiv = document.getElementById('models-options');
+            const hiddenInput = document.getElementById('models');
+            const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+            let selectedValues = [];
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedValues.push(cb.value);
+                }
+            });
+
+            if (selectedValues.length === 0) {
+                display.textContent = 'Select Models';
+                display.classList.add('placeholder');
+                hiddenInput.value = '';
+            } else {
+                display.textContent = selectedValues.join(', ');
+                display.classList.remove('placeholder');
+                hiddenInput.value = selectedValues.join(',');
+            }
+        }
+
+        function setupModelsMultiSelect() {
+            const display = document.getElementById('models-display');
+            const optionsDiv = document.getElementById('models-options');
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+                if (optionsDiv.classList.contains('open')) {
+                    document.getElementById('models-search').focus();
+                }
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        }
+
+        // NEW: populate engine dropdown from engineData
+        function populateEngineField(engineData) {
+            const engineOptions = document.getElementById('engine-options');
+            engineOptions.innerHTML = '';
+
+            // If engine.json is an array: ["D8K", "D13K", ...]
+            if (Array.isArray(engineData)) {
+                engineData.forEach(engine => {
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = engine;
+                    checkbox.addEventListener('change', updateEngineDisplay);
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(' ' + engine));
+                    engineOptions.appendChild(label);
+                });
+            } else if (engineData && typeof engineData === 'object') {
+                // If engine.json is an object: { "D8K": "desc", "D13K": "desc", ... }
+                for (const key in engineData) {
+                    if (engineData.hasOwnProperty(key)) {
+                        const label = document.createElement('label');
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.value = key;
+                        checkbox.addEventListener('change', updateEngineDisplay);
+                        label.appendChild(checkbox);
+                        label.appendChild(document.createTextNode(' ' + key));
+                        engineOptions.appendChild(label);
+                    }
+                }
+            }
+            updateEngineDisplay();
+        }
+
+        function updateEngineDisplay() {
+            const display = document.getElementById('engine-display');
+            const optionsDiv = document.getElementById('engine-options');
+            const hiddenInput = document.getElementById('engine');
+            const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+            let selectedValues = [];
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedValues.push(cb.value);
+                }
+            });
+
+            if (selectedValues.length === 0) {
+                display.textContent = 'Select Engine';
+                display.classList.add('placeholder');
+                hiddenInput.value = '';
+            } else {
+                display.textContent = selectedValues.join(', ');
+                display.classList.remove('placeholder');
+                hiddenInput.value = selectedValues.join(',');
+            }
+        }
+
+        function setupEngineMultiSelect() {
+            const display = document.getElementById('engine-display');
+            const optionsDiv = document.getElementById('engine-options');
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        }
+
+        function setupAutoPopulate(operationData, modelsData) {
+            const operationNumberInput = document.getElementById('operation-number');
+            const operationNumber2Input = document.getElementById('operation-number-2');
+            const operationNumber3Input = document.getElementById('operation-number-3');
+
+            operationNumberInput.addEventListener('input', function () {
+                const key = operationNumberInput.value;
+                if (operationData && operationData.hasOwnProperty(key)) {
+                    operationNumber2Input.value = operationData[key][0] || '';
+                    operationNumber3Input.value = operationData[key][1] || '';
+                } else {
+                    operationNumber2Input.value = '';
+                    operationNumber3Input.value = '';
+                }
+            });
+
+            // Autocomplete for operation name — fetch key from DB
+            const opNameKeyInput = document.getElementById('operation-name-key');
+            let opNameTimer;
+            operationNumber3Input.addEventListener('input', function () {
+                opNameKeyInput.value = ''; // clear on manual edit
+                clearTimeout(opNameTimer);
+                const query = this.value.trim();
+                if (query.length < 2) return;
+                opNameTimer = setTimeout(() => {
+                    fetch(`http://127.0.0.1:5000/get_purpose_suggestions?query=${encodeURIComponent(query)}`)
+                        .then(r => r.json())
+                        .then(results => {
+                            const match = results.find(r => r.text === operationNumber3Input.value.trim());
+                            if (match) opNameKeyInput.value = match.key;
+                        })
+                        .catch(() => { });
+                }, 400);
+            });
+            // Also set key on blur (exact match)
+            operationNumber3Input.addEventListener('blur', function () {
+                const query = this.value.trim();
+                if (!query || opNameKeyInput.value) return;
+                fetch(`http://127.0.0.1:5000/get_purpose_suggestions?query=${encodeURIComponent(query)}`)
+                    .then(r => r.json())
+                    .then(results => {
+                        const match = results.find(r => r.text === query);
+                        if (match) opNameKeyInput.value = match.key;
+                    })
+                    .catch(() => { });
+            });
+
+            const machineOptions = document.getElementById('machine-options');
+            machineOptions.addEventListener('change', function (e) {
+                if (e.target.type === 'checkbox') {
+                    const checkboxes = machineOptions.querySelectorAll('input[type="checkbox"]:checked');
+                    const selectedMachines = Array.from(checkboxes).map(cb => cb.value);
+                    if (selectedMachines.length > 0) {
+                        populateModelsField(modelsData, selectedMachines);
+                    } else {
+                        document.getElementById('models-options').innerHTML = '';
+                        updateModelsDisplay();
+                    }
+                }
+            });
+        }
+
+        function setupUserLevelMultiSelect() {
+            const display = document.getElementById('user-level-display');
+            const optionsDiv = document.getElementById('user-level-options');
+            const hiddenInput = document.getElementById('user-level');
+
+            function updateDisplayAndHidden() {
+                const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+                let selectedValues = [];
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        selectedValues.push(cb.value);
+                    }
+                });
+
+                if (selectedValues.length === 0) {
+                    display.textContent = 'Select User Level';
+                    display.classList.add('placeholder');
+                    hiddenInput.value = '';
+                } else {
+                    display.textContent = selectedValues.join(', ');
+                    display.classList.remove('placeholder');
+                    hiddenInput.value = selectedValues.join(',');
+                }
+            }
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+            });
+
+            document.addEventListener('click', function () {
+                optionsDiv.classList.remove('open');
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
+            optionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateDisplayAndHidden);
+            });
+
+            updateDisplayAndHidden();
+        }
+
+        function setupElectricalArchitectureMultiSelect() {
+            const display = document.getElementById('electrical-architecture-display');
+            const optionsDiv = document.getElementById('electrical-architecture-options');
+            const hiddenInput = document.getElementById('electrical-architecture');
+
+            function updateDisplayAndHidden() {
+                const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+                let selectedValues = [];
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        selectedValues.push(cb.value);
+                    }
+                });
+
+                if (selectedValues.length === 0) {
+                    display.textContent = 'Select Electrical Architecture';
+                    display.classList.add('placeholder');
+                    hiddenInput.value = '';
+                } else {
+                    display.textContent = selectedValues.join(', ');
+                    display.classList.remove('placeholder');
+                    hiddenInput.value = selectedValues.join(',');
+                }
+            }
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
+            optionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateDisplayAndHidden);
+            });
+
+            updateDisplayAndHidden();
+        }
+
+        function setupPowerTrainMultiSelect() {
+            const display = document.getElementById('power-train-display');
+            const optionsDiv = document.getElementById('power-train-options');
+            const hiddenInput = document.getElementById('power-train');
+
+            function updateDisplayAndHidden() {
+                const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+                let selectedValues = [];
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        selectedValues.push(cb.value);
+                    }
+                });
+
+                if (selectedValues.length === 0) {
+                    display.textContent = 'Select Power train';
+                    display.classList.add('placeholder');
+                    hiddenInput.value = '';
+                } else {
+                    display.textContent = selectedValues.join(', ');
+                    display.classList.remove('placeholder');
+                    hiddenInput.value = selectedValues.join(',');
+                }
+            }
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
+            optionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateDisplayAndHidden);
+            });
+
+            updateDisplayAndHidden();
+        }
+
+        function setupSupportedConnectionsMultiSelect() {
+            const display = document.getElementById('supported-connections-display');
+            const optionsDiv = document.getElementById('supported-connections-options');
+            const hiddenInput = document.getElementById('supported-connections');
+
+            function updateDisplayAndHidden() {
+                const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]');
+                let selectedValues = [];
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        selectedValues.push(cb.value);
+                    }
+                });
+
+                if (selectedValues.length === 0) {
+                    display.textContent = 'Select Connection';
+                    display.classList.add('placeholder');
+                    hiddenInput.value = '';
+                } else {
+                    display.textContent = selectedValues.join(', ');
+                    display.classList.remove('placeholder');
+                    hiddenInput.value = selectedValues.join(',');
+                }
+            }
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
+            optionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateDisplayAndHidden);
+            });
+
+            updateDisplayAndHidden();
+        }
+
+        function setupSupportPlatformMultiSelect() {
+            const display = document.getElementById('support-platform-display');
+            const optionsDiv = document.getElementById('support-platform-options');
+            const hiddenInput = document.getElementById('support-platform');
+            const selectAllCheckbox = document.getElementById('select-all-platforms');
+
+            function updateDisplayAndHidden() {
+                const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]:not(#select-all-platforms)');
+                let selectedValues = [];
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        selectedValues.push(cb.value);
+                    }
+                });
+
+                if (selectedValues.length === 0) {
+                    display.textContent = 'Select Platform';
+                    display.classList.add('placeholder');
+                    hiddenInput.value = '';
+                } else {
+                    display.textContent = selectedValues.join(', ');
+                    display.classList.remove('placeholder');
+                    hiddenInput.value = selectedValues.join(',');
+                }
+            }
+
+            selectAllCheckbox.addEventListener('change', function () {
+                const checkboxes = optionsDiv.querySelectorAll('input[type="checkbox"]:not(#select-all-platforms)');
+                checkboxes.forEach(cb => {
+                    cb.checked = selectAllCheckbox.checked;
+                });
+                updateDisplayAndHidden();
+            });
+
+            display.addEventListener('click', function (e) {
+                e.stopPropagation();
+                optionsDiv.classList.toggle('open');
+            });
+
+            document.addEventListener('click', function () {
+                optionsDiv.classList.remove('open');
+            });
+
+            optionsDiv.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+
+            optionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', updateDisplayAndHidden);
+            });
+
+            updateDisplayAndHidden();
+        }
+
+        async function submitForm() {
+            const supportPlatformValue = document.getElementById('support-platform').value;
+
+            const formData = {
+                operationNumber: document.getElementById('operation-number').value,
+                operationNumber2: document.getElementById('operation-number-2').value,
+                operationNumber3: document.getElementById('operation-number-3').value,
+                operationNameKey: document.getElementById('operation-name-key').value,
+                version: document.getElementById('version').value,
+                machine: document.getElementById('machine').value.split(',').filter(v => v),
+                variant: document.getElementById('variant').value,
+                userLevel: document.getElementById('user-level').value,
+                models: document.getElementById('models').value.split(',').filter(v => v),
+                supportPlatform: supportPlatformValue,
+                supportedConnections: document.getElementById('supported-connections').value.split(',').filter(v => v),
+                electricalArchitecture: document.getElementById('electrical-architecture').value.split(',').filter(v => v),
+                engine: document.getElementById('engine').value.split(',').filter(v => v),
+                powerTrain: document.getElementById('power-train').value.split(',').filter(v => v),
+                variantDescription: document.getElementById('variant-description').value,
+                referenceDocuments: document.getElementById('reference-documents').value,
+                approvedVariants: document.getElementById('approved-variants').value,
+                author: document.getElementById('author').value,
+                changeDescription: document.getElementById('approved-by').value,
+                dateOfApproval: document.getElementById('date-of-approval').value,
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/save_data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                if (response.ok) {
+                    window.location.href = 'page2.html';
+                } else {
+                    alert('Failed to submit form data: ' + response.statusText);
+                }
+            } catch (error) {
+                alert('Error submitting form data: ' + error.message);
+            }
+        }
+
+        async function init() {
+            const operationData = await fetchOperationData();
+            const modelsData = await fetchModelsData();
+            const engineData = await fetchEngineData();
+
+            populateMachineField(modelsData);
+            populateEngineField(engineData);
+            setupAutoPopulate(operationData, modelsData);
+            setupMachineMultiSelect();
+            setupUserLevelMultiSelect();
+            setupSupportPlatformMultiSelect();
+            setupModelsMultiSelect();
+            setupEngineMultiSelect();
+            setupElectricalArchitectureMultiSelect();
+            setupPowerTrainMultiSelect();
+            setupSupportedConnectionsMultiSelect();
+
+            // Load existing data from server
+            loadExistingData(modelsData);
+        }
+
+        async function loadExistingData(modelsData) {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/get_order_document_data');
+                const data = await response.json();
+
+                if (data && !data.error) {
+                    // Load basic fields
+                    if (data.operationNumber) document.getElementById('operation-number').value = data.operationNumber;
+                    if (data.operationNumber2) document.getElementById('operation-number-2').value = data.operationNumber2;
+                    if (data.operationNumber3) document.getElementById('operation-number-3').value = data.operationNumber3;
+                    if (data.variant) document.getElementById('variant').value = data.variant;
+                    if (data.variantDescription) document.getElementById('variant-description').value = data.variantDescription;
+                    if (data.referenceDocuments) document.getElementById('reference-documents').value = data.referenceDocuments;
+                    if (data.approvedVariants) document.getElementById('approved-variants').value = data.approvedVariants;
+                    if (data.author) document.getElementById('author').value = data.author;
+                    if (data.changeDescription) document.getElementById('approved-by').value = data.changeDescription;
+                    if (data.dateOfApproval) document.getElementById('date-of-approval').value = data.dateOfApproval;
+
+                    // Load Machine multi-select
+                    if (data.machine && data.machine.length > 0) {
+                        const machineOptions = document.getElementById('machine-options');
+                        data.machine.forEach(value => {
+                            const checkbox = machineOptions.querySelector(`input[value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        updateMachineDisplay();
+
+                        // Populate models based on selected machines
+                        populateModelsField(modelsData, data.machine);
+                    }
+
+                    // Load Models multi-select
+                    if (data.models && data.models.length > 0) {
+                        setTimeout(() => {
+                            const modelsOptions = document.getElementById('models-options');
+                            data.models.forEach(value => {
+                                const checkbox = modelsOptions.querySelector(`input[value="${value}"]`);
+                                if (checkbox) checkbox.checked = true;
+                            });
+                            updateModelsDisplay();
+                        }, 100);
+                    }
+
+                    // Load User Level multi-select
+                    if (data.userLevel) {
+                        const userLevelOptions = document.getElementById('user-level-options');
+                        data.userLevel.split(',').forEach(value => {
+                            const checkbox = userLevelOptions.querySelector(`input[value="${value.trim()}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        const display = document.getElementById('user-level-display');
+                        const hiddenInput = document.getElementById('user-level');
+                        display.textContent = data.userLevel;
+                        display.classList.remove('placeholder');
+                        hiddenInput.value = data.userLevel;
+                    }
+
+                    // Load Electrical Architecture multi-select
+                    if (data.electricalArchitecture && data.electricalArchitecture.length > 0) {
+                        const elecOptions = document.getElementById('electrical-architecture-options');
+                        data.electricalArchitecture.forEach(value => {
+                            const checkbox = elecOptions.querySelector(`input[value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        const display = document.getElementById('electrical-architecture-display');
+                        const hiddenInput = document.getElementById('electrical-architecture');
+                        display.textContent = data.electricalArchitecture.join(', ');
+                        display.classList.remove('placeholder');
+                        hiddenInput.value = data.electricalArchitecture.join(',');
+                    }
+
+                    // Load Engine multi-select
+                    if (data.engine && data.engine.length > 0) {
+                        const engineOptions = document.getElementById('engine-options');
+                        data.engine.forEach(value => {
+                            const checkbox = engineOptions.querySelector(`input[value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        updateEngineDisplay();
+                    }
+
+                    // Load Power Train multi-select
+                    if (data.powerTrain && data.powerTrain.length > 0) {
+                        const powerOptions = document.getElementById('power-train-options');
+                        data.powerTrain.forEach(value => {
+                            const checkbox = powerOptions.querySelector(`input[value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        const display = document.getElementById('power-train-display');
+                        const hiddenInput = document.getElementById('power-train');
+                        display.textContent = data.powerTrain.join(', ');
+                        display.classList.remove('placeholder');
+                        hiddenInput.value = data.powerTrain.join(',');
+                    }
+
+                    // Load Support Platform multi-select
+                    if (data.supportPlatform) {
+                        const platformOptions = document.getElementById('support-platform-options');
+                        data.supportPlatform.split(',').forEach(value => {
+                            const checkbox = platformOptions.querySelector(`input[value="${value.trim()}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        const display = document.getElementById('support-platform-display');
+                        const hiddenInput = document.getElementById('support-platform');
+                        display.textContent = data.supportPlatform;
+                        display.classList.remove('placeholder');
+                        hiddenInput.value = data.supportPlatform;
+                    }
+
+                    // Load Supported Connections multi-select
+                    if (data.supportedConnections && data.supportedConnections.length > 0) {
+                        const connOptions = document.getElementById('supported-connections-options');
+                        data.supportedConnections.forEach(value => {
+                            const checkbox = connOptions.querySelector(`input[value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                        const display = document.getElementById('supported-connections-display');
+                        const hiddenInput = document.getElementById('supported-connections');
+                        display.textContent = data.supportedConnections.join(', ');
+                        display.classList.remove('placeholder');
+                        hiddenInput.value = data.supportedConnections.join(',');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading existing data:', error);
+            }
+        }
+
+        init();
+    </script>
+
+</body>
+
+</html>
+
+</script>
+
+</body>
+
+</html>

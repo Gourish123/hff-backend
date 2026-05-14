@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+    <style>
+        /* .project-details {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        } */
+        .project-details .status {
+            display: inline-block;
+            padding: 5px 10px;
+            color: white;
+            background-color: green;
+            border-radius: 3px;
+        }
+        .project-team, .project-details {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .project-team table, .project-details table {
+            width: 100%;
+        }
+        .project-team th, .project-team td, .project-details th, .project-details td {
+            padding: 8px;
+            text-align: left;
+        }
+    </style>
+{% endblock %}
+
+{% block contents %}
+<div class="container">
+    <centre><h1>Candidate Detail</h1></centre>
+
+    <!-- Project Details Section -->
+    <div class="project-details">
+        <!-- <h2>Project Details</h2> -->
+        <table>
+            <tbody>
+                <tr>
+                    <td><strong>Candidate name:</strong></td>
+                    <td>{{candidate_data.candidate_name}}</td>
+                </tr>
+                <tr>
+                    <td><strong>Submission Date:</strong></td>
+                    <td>{{candidate_data.submission_date|date:"Y-m-d"}}</td>
+                </tr>
+                <tr>
+                    <td><strong>Village/Block:</strong></td>
+                    <td>{{candidate_data.village}}</td>
+                </tr>
+                <tr>
+                    <td><strong>Ph No:</strong></td>
+                    <td>{{candidate_data.mobile_number}}</td>
+                </tr>
+                <tr>
+                    <td><strong>Approval Status:</strong></td>
+                    {% if candidate_data.approval_status == 1 %}
+                        <td class="status">Pending</td>
+                    {% elif candidate_data.approval_status == 2 %}
+                        <td class="status">TC Recommended</td>
+                    {% elif candidate_data.approval_status == 3 %}
+                        <td class="status">TC Not Recommended</td>
+                    {% elif candidate_data.approval_status == 4 %}
+                        <td class="status">APM Recommended</td>
+                    {% elif candidate_data.approval_status == 5 %}
+                        <td class="status">APM Not Recommended</td>
+                    {% elif candidate_data.approval_status == 6 %}
+                        <td class="status">TM Recommended</td>
+                    {% elif candidate_data.approval_status == 7 %}
+                        <td class="status">TM Not Recommended</td>
+                    {% endif %}
+                </tr>
+                <tr>
+                    <td><strong>Score:</strong></td>
+                    <td>{{candidate_data.ng_score}}</td>
+                </tr>
+                <tr>
+                    <td><strong>Overall Score</strong></td>
+                    <td><span >{{candidate_data.overall_score}}</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Project Team Section -->
+    <!-- <div class="project-team">
+        <h2>Project Team</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Surendar Sharma</td>
+                    <td>PM</td>
+                </tr>
+                <tr>
+                    <td>Ravi Krisha</td>
+                    <td>APM</td>
+                </tr>
+                <tr>
+                    <td>Ravi Krisha</td>
+                    <td>Impact team</td>
+                </tr>
+                <tr>
+                    <td>Sourav J</td>
+                    <td>Partnership team</td>
+                </tr>
+                <tr>
+                    <td>Surendar Sharma</td>
+                    <td>SPOC</td>
+                </tr>
+            </tbody>
+        </table>
+    </div> -->
+    
+    <!-- Batch Details Section -->
+    <div class="batch-details">
+        {% if login_role == 4 %}
+            <h2>TC's Remarks</h2>
+            {% if approval_status == 1 %}
+                <form method="POST" action="{% url 'candidate-approval' candidate_id=candidate_data.id %}">
+                    {% csrf_token %}
+                
+                    <div>
+                        <label for="remarks">Remarks:</label>
+                        <textarea id="remarks" name="remarks" rows="4" cols="50">{{ tc_remark }}</textarea>
+                    </div>
+                
+                    <div>
+                        <label>Approval Status:</label>
+                        <div>
+                            <input type="radio" id="recommended" name="approval_status" value="2" {% if approval_status == 2 %}checked{% endif %}>
+                            <label for="recommended">Recommended</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="non_recommended" name="approval_status" value="3" {% if approval_status == 3 %}checked{% endif %}>
+                            <label for="non_recommended">Non Recommended</label>
+                        </div>
+                    </div>
+                    <button type="submit">Submit</button>
+                </form>
+            {% endif %}
+            {% if approval_status != 1  %}
+                <h1><center><p>Approval Status: {{ tc_review.approval_status }} -- TC Remark: {{ tc_review.remark }}</p></center></h1>
+            {% endif %}
+        {% endif %}
+        
+        {% if login_role == 7 %}
+            {% if approval_status != 1 %}
+            <h1><center><p>Approval Status: {{ final_approval_status }} -- TC Remark: {{ tc_review.remark }}</p></center></h1>
+            {% endif %}
+            {% if approval_status == 2 or approval_status == 3 %}
+            <h2>APM's Remarks</h2>
+            
+                <form method="POST" action="{% url 'candidate-approval' candidate_id=candidate_data.id %}">
+                    {% csrf_token %}
+                
+                    <div>
+                        <label for="remarks">Remarks:</label>
+                        <textarea id="remarks" name="remarks" rows="4" cols="50">{{ apm_remark }}</textarea>
+                    </div>
+                
+                    <div>
+                        <label>Approval Status:</label>
+                        <div>
+                            <input type="radio" id="recommended" name="approval_status" value="4" {% if approval_status == 4 %}checked{% endif %}>
+                            <label for="recommended">Recommended</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="non_recommended" name="approval_status" value="5" {% if approval_status == 5 %}checked{% endif %}>
+                            <label for="non_recommended">Non Recommended</label>
+                        </div>
+                    </div>
+                    <button type="submit">Submit</button>
+                </form>
+            {% elif approval_status == 4 or approval_status == 5 %}
+                <h1><center><p>Approval Status: {{ apm_review.approval_status }} -- APM Remark: {{ apm_review.remark }}</p></center></h1>
+            {% endif %}
+        {% endif %}
+
+
+        {% if login_role == 13 %}
+            <h2>TM's Remarks</h2>
+            {% if approval_status == 4 or approval_status == 5 %}
+                <form method="POST" action="{% url 'candidate-approval' candidate_id=candidate_data.id %}">
+                    {% csrf_token %}
+                    <div>
+                        <label for="remarks">Remarks:</label>
+                        <textarea id="remarks" name="remarks" rows="4" cols="50">{{ tc_remark }}</textarea>
+                    </div>
+                
+                    <div>
+                        <label>Approval Status:</label>
+                        <div>
+                            <input type="radio" id="recommended" name="approval_status" value="6" {% if approval_status == 6 %}checked{% endif %}>
+                            <label for="recommended">Recommended</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="non_recommended" name="approval_status" value="7" {% if approval_status == 7 %}checked{% endif %}>
+                            <label for="non_recommended">Non Recommended</label>
+                        </div>
+                    </div>
+                    <button type="submit">Submit</button>
+                </form>
+            {% endif %}
+            {% if approval_status != 1  %}
+                <h1><center><p>Approval Status: {{ final_approval_status }} -- TC Remark: {{ tc_review.remark }}</p></center></h1>
+                <h1><center><p>Approval Status: {{ final_approval_status }} -- APM Remark: {{ apm_review.remark }}</p></center></h1>
+                <h1><center><p>Approval Status: {{ final_approval_status }} -- APM Remark: {{ tm_review.remark }}</p></center></h1>
+            {% endif %}
+        {% endif %}
+
+    </div>
+    
+</div>
+{% endblock %}

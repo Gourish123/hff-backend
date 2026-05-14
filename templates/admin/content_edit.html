@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="page-title">
+            <div class="row">
+                <div class="col-12 col-sm-6">
+                    <h3>{{ heading }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form class="f1" action="{% url 'web-content-edit' content.pk %}" method="POST" enctype="multipart/form-data" id="editContentForm" novalidate>
+                            {% csrf_token %}
+                            <fieldset style="display:block;">
+                                <div class="row g-4">
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="name">Name<span class="txt-danger">*</span></label>
+                                        <input type="text" class="form-control" id="name" name="name" value="{{ form.name.value }}" placeholder="Content Name" required>
+                                        <div class="invalid-feedback">Please enter a name (letters only).</div>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="type">Type<span class="txt-danger">*</span></label>
+                                        <select class="form-control select2" id="type" name="type" required>
+                                            <option value="" disabled>Select Type</option>
+                                            {% for value, label in form.fields.type.widget.choices %}
+                                                <option value="{{ value }}" {% if value == form.type.value %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="invalid-feedback">Please select a type.</div>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="major_version">Major Version</label>
+                                        <input type="text" class="form-control" id="major_version" name="major_version" value="{{ form.major_version.value }}" placeholder="Major Version">
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="minor_version">Minor Version</label>
+                                        <input type="text" class="form-control" id="minor_version" name="minor_version" value="{{ form.minor_version.value }}" placeholder="Minor Version">
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="tags">Tags/Keywords<span class="txt-danger">*</span></label>
+                                        <input type="text" class="form-control" id="tags" name="tags" value="{{ form.tags.value|join:', ' }}" placeholder="Enter tags" required>
+                                        <div class="invalid-feedback">Please enter tags.</div>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="duration">Duration (mins)<span class="txt-danger">*</span></label>
+                                        <input type="number" class="form-control" id="duration" name="duration" value="{{ form.duration.value }}" placeholder="Duration" required>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="description">Description</label>
+                                        <textarea class="form-control" id="description" name="description" rows="1" placeholder="Enter description">{{ form.description.value }}</textarea>
+                                    </div> 
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="file">File{% if form.instance.pk %}{% endif %}</label>
+                                            <input type="file" class="form-control" id="cv" name="cv" {% if form.instance.pk %} {% endif %}>
+                                            {% if form.instance.pk and form.instance.file %}
+                                                <a href="{{ form.instance.file.url }}" target="_blank">{{ form.instance.file }}</a>
+                                            {% endif %}
+                                    </div> 
+                                </div> 
+                                <div class="f1-buttons p-t-20">
+                                    <button type="submit" class="btn btn-primary">Save</button>
+                                    <button type="reset" onclick="location.href='javascript:history.back()'" class="btn btn-light">Cancel</button>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        $('.select2').select2();
+
+        $('#editContentForm').on('submit', function(event) {
+            event.preventDefault();
+
+            var isValid = true;
+
+            var versionRegex = /^\d+(\.\d{1,2})?$/;
+            var majorVersion = $('#major_version').val();
+            var minorVersion = $('#minor_version').val();
+
+            if (majorVersion && !versionRegex.test(majorVersion)) {
+                $('#major_version').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#major_version').removeClass('is-invalid').addClass('is-valid');
+            }
+            if (minorVersion && !versionRegex.test(minorVersion)) {
+                $('#minor_version').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#minor_version').removeClass('is-invalid').addClass('is-valid');
+            }
+
+            var durationRegex = /^\d{1,3}$/;
+            var duration = $('#duration').val();
+            if (!durationRegex.test(duration)) {
+                $('#duration').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#duration').removeClass('is-invalid').addClass('is-valid');
+            }
+
+            var tags = $('#tags').val();
+            if (!tags.trim()) {
+                $('#tags').addClass('is-invalid');
+                isValid = false;
+            } else {
+                $('#tags').removeClass('is-invalid').addClass('is-valid');
+            }
+
+            $('input, select, textarea').each(function() {
+                if ($(this).attr('id') !== 'major_version' && $(this).attr('id') !== 'minor_version' && $(this).attr('id') !== 'duration') {
+                    if (!$(this).val()) {
+                        $(this).addClass('is-invalid');
+                        isValid = false;
+                    } else {
+                        $(this).removeClass('is-invalid').addClass('is-valid');
+                    }
+                }
+            });
+
+            if (isValid) {
+                var formData = new FormData(this);
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        alert(response.msg || 'Content updated successfully');
+                        setTimeout(function() {
+                            window.location.href = "{% url 'web-contentlist' %}";
+                        }, 200);
+                    },
+                    error: function(xhr) {
+                        alert(xhr.responseJSON.error || 'An error occurred.');
+                    }
+                });
+            } else {
+                $(this).addClass('was-validated');
+            }
+        });
+
+        $('#major_version, #minor_version').on('input', function() {
+            var value = $(this).val();
+            var regex = /^\d*\.?\d{0,2}$/;
+            if (!regex.test(value)) {
+                $(this).val(value.slice(0, -1));
+            }
+        });
+
+        $('#duration').on('input', function() {
+            var value = $(this).val();
+            if (value.length > 3) {
+                $(this).val(value.slice(0, 3));
+            }
+        });
+
+        $('#name').on('input', function() {
+            var value = $(this).val();
+            var filteredValue = value.replace(/[^a-zA-Z\s]/g, ''); // Remove non-letters and non-whitespace
+            $(this).val(filteredValue);
+        });
+    });
+    </script>
+{% endblock %}

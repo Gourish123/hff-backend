@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="page-title">
+            <div class="row">
+                <div class="col-12 col-sm-6">
+                    <h3>{{ heading }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <form class="f1" method="POST" action="{% if form.instance.pk %}{% url 'web-question-edit' form.instance.pk %}{% else %}{% url 'web-question-add' %}{% endif %}" enctype="multipart/form-data" id="questionForm" novalidate>
+                            {% csrf_token %}
+                            <fieldset style="display:block;">
+                                <div class="row g-4">
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="questionText">Question Text<span class="txt-danger">*</span></label>
+                                        <input type="text" class="form-control" id="questionText" name="text" placeholder="Enter question text" value="{{ form.instance.text }}" required>
+                                        <div class="invalid-feedback">Please enter the question text.</div>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="questionType">Question Type<span class="txt-danger">*</span></label>
+                                        <select class="form-control select2" id="questionType" name="qtype" required>
+                                            <option value="" selected disabled>Select Question Type</option>
+                                            {% for value, label in qtype_choices %}
+                                                <option value="{{ value }}" {% if value == form.instance.qtype %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="invalid-feedback">Please select a question type.</div>
+                                    </div>
+                                    <div class="col-md-4 validation-field">
+                                        <label class="form-label" for="validation">Validation</label>
+                                        <select class="form-control select2" id="validation" name="validation">
+                                            <option value="" selected disabled>Select Validation</option>
+                                            {% for value, label in validation_choices %}
+                                                <option value="{{ value }}" {% if value == form.instance.validation %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="invalid-feedback">Please select validation.</div>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="tags">Tags/Keywords</label>
+                                        <input type="text" class="form-control" id="tags" name="tags" placeholder="Enter tags/keywords" value="{{ form.fields.tags.initial }}">
+                                    </div>                                                    
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="score">Score</label>
+                                        <input type="number" class="form-control" id="score" name="score" value="{{ form.instance.score }}">
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                                        <label class="form-label" for="mandatory">Mandatory</label>
+                                        <input type="checkbox" id="mandatory" name="mandatory" {% if form.instance.mandatory %}checked{% endif %}>
+                                    </div>  
+                                </div>                        
+                                <div class="f1-buttons p-t-20">
+                                    <button type="submit" class="btn btn-primary">Save</button>
+                                    <button type="reset" onclick="location.href='javascript:history.back()'" class="btn btn-light">Cancel</button>
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2').select2();
+        
+        toggleValidationField($('#questionType').val());
+        $('#questionType').on('change', function() {
+            toggleValidationField($(this).val());
+        });
+
+        function toggleValidationField(value) {
+            if (value === 'T') { 
+                $('.validation-field').show();
+            } else {
+                $('.validation-field').hide();
+            }
+        }
+
+        $('#questionForm').on('submit', function(event) {
+            event.preventDefault();
+            
+            var isValid = true;
+            if (!this.checkValidity()) {
+                event.stopPropagation();
+                $(this).addClass('was-validated');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                return;
+            }
+
+            var formData = new FormData(this);
+            $.ajax({
+                url: $(this).attr('action'),
+                type: 'POST',
+                data: formData,
+                processData: false, 
+                contentType: false, 
+                success: function(response) {
+                    alert(response.msg || 'Question saved successfully'); 
+                    setTimeout(function() {
+                        window.location.href = "{% url 'web-questionlist' %}";
+                    }, 200); 
+                },
+                error: function(xhr) {
+                    alert(xhr.responseJSON.error || 'An error occurred.');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

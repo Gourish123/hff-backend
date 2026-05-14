@@ -1,0 +1,18 @@
+{% load role_tags %}
+
+<div class="d-flex align-items-center" style="margin-left: 50rem;">
+    <select id="navigateToSelect" class="form-select select2" style="width: 200px;" onchange="location = this.value;">
+        <option value="" selected disabled>Navigate To</option>
+        <option value="{% url 'project-locations' project.id %}">Locations</option>
+        <option value="{% url 'project-teams' project.id %}">Team</option>
+        <option value="{% url 'project-kpis' project.id %}">KPIs Config</option>      
+        <option value="{% url 'kpi-target-achieve' project.id %}">KPI Targets</option>
+        
+        {% user_has_permission request.user 'kpi_targets_access' as has_permission %}
+        {% if has_permission %}
+        <option value="{% url 'kpi-achievement' project.id %}">KPI Achievement</option>
+        {% endif %}
+        
+        <option value="{% url 'project-docs' project.id %}">Documents</option>
+    </select>
+</div>

@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+    <style>
+        /* Custom styling for section headers */
+        .section-header {
+            display: inline-block;
+            margin-right: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 5px 10px;
+        }
+
+        .section-header-number {
+            font-weight: bold;
+            color: #555;
+            margin-right: 5px;
+            display: inline-block;
+            /* background-color: #E3AD37; */
+            /* background-color: rgba(216, 78, 34, 1.00);  */
+            background-color: #6362e7; 
+            color: white; /* Text color */
+            width: 30px; /* Adjust size as needed */
+            height: 30px; /* Equal width and height to create a circle */
+            text-align: center; /* Centers the number horizontally */
+            line-height: 30px; /* Centers the number vertically */
+            border-radius: 50%; /* Makes the background circular */
+            margin-right: 10px; /* Space between the number and text */
+            font-weight: bold;
+        }
+
+        .section-header.active {
+            /* color: rgba(216,78,34,1.00);  */
+            color: #6362e7; 
+        }
+
+        .form-section {
+            margin-top: 20px;
+        }
+
+        .next-button {
+            margin-top: 15px;
+            text-align: right;
+            color: rgba(247,202,0,1.00);
+        }
+
+        .form-control {
+            width: 100%;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Link styling for section headers */
+        .section-header a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .section-header a:hover {
+            text-decoration: underline;
+        }
+
+        .section-headers {
+            display: flex;
+            justify-content: space-between; /* Adjusts spacing between headers */
+        }
+
+        .section-header {
+            margin: 0 15px; /* Adds horizontal space between each header */
+            font-size: 16px; /* Optional: Adjusts font size */
+        }
+
+        .section-header a {
+            text-decoration: none; /* Removes underline from links */
+            color: inherit; /* Keeps the color consistent with parent text */
+        }
+
+        .section-header.active {
+            font-weight: bold; /* Optional: Highlights the active section */
+        }
+        
+
+
+    </style>
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <!-- Page Heading -->
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                    <h4 class="mb-sm-0 font-size-18">{{ heading }}</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="">{{ pageview }}</a></li>
+                            <li class="breadcrumb-item active">{{ heading }}</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Numbered Sections with Hyperlinks -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Section Headers with Links -->
+                        <div class="section-headers">
+                            <span class="section-header active">
+                                <a href="{% url 'project-add' project_id=project_id %}">
+                                    <span class="section-header-number">1</span> Project Details
+                                </a>
+                            </span>
+                            <span class="section-header">
+                                <a href="{% url 'batch-list' project_id=project_id %}">
+                                    <span class="section-header-number">2</span> Batch
+                                </a>
+                            </span>
+                            <span class="section-header">
+                                <a href="{% url 'donor-add' project_id=project_id %}">
+                                    <span class="section-header-number">3</span> Donor
+                                </a>
+                            </span>
+                            <span class="section-header">
+                                <a href="{% url 'staff-add' project_id=project_id %}">
+                                    <span class="section-header-number">4</span> Staff
+                                </a>
+                            </span>
+                        </div>
+                        
+
+                        <!-- Form Section: Project Details -->
+                        
+                        <div class="form-section">
+                            <form method="POST" action="" id="addProjectForm">
+                                {% csrf_token %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="project_name">Project Name<span class="required-field">*</span></label>
+                                        <input type="text" class="form-control" id="project_name" name="project_name" placeholder="Enter project name" value="{{ project.name }}" required>
+                                        <!-- <div class="invalid-feedback">Please enter the project name.</div> -->
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="component">Component<span class="required-field">*</span></label>
+                                        <select class="form-control select2" id="component" name="component[]" multiple="multiple" required>
+                                            {% for component in component_data %}
+                                                <option value="{{ component.id }}" {% if component.id in selected_component_ids %}selected{% endif %}>{{ component.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="invalid-feedback">Please select at least one component.</div>
+                                    </div>
+                                </div>
+                        
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="start_date">Start Date<span class="required-field">*</span></label>
+                                        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ project.start_date|date:'Y-m-d' }}" required>
+                                        <div class="invalid-feedback">Please enter a start date.</div>
+                                    </div>
+                                
+                                    <div class="col-md-6">
+                                        <label for="end_date">End Date<span class="required-field">*</span></label>
+                                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ project.end_date|date:'Y-m-d' }}" required>
+                                        <div class="invalid-feedback">Please enter an end date.</div>
+                                    </div>
+                                </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-12">
+                                        <label for="description">Description</label>
+                                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Enter description">{{ project.descriptions }}</textarea>
+                                    </div>
+                                </div>
+                        
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="donor_reporting_frequency">Donor Reporting Frequency</label>
+                                        <select class="form-control" id="donor_reporting_frequency" name="donor_reporting_frequency">
+                                            <option value="">Select reporting frequency</option>
+                                            <option value="1" {% if project.reporting_frequency == "1" %}selected{% endif %}>Monthly</option>
+                                            <option value="2" {% if project.reporting_frequency == "2" %}selected{% endif %}>Quarterly</option>
+                                            <option value="3" {% if project.reporting_frequency == "3" %}selected{% endif %}>Half yearly</option>
+                                            <option value="4" {% if project.reporting_frequency == "4" %}selected{% endif %}>Annual</option>
+                                        </select>                                        
+                                    </div>  
+                                    <div class="col-md-6">
+                                        <label for="staff_count">Staff Count</label>
+                                        <input type="number" class="form-control" id="staff_count" name="staff_count" placeholder="Enter staff count" value="{{ project.staff_count }}">
+                                    </div>
+                                </div>
+                                <div class="row next-button">
+                                    <div class="col-md-12 text-end">
+                                        <button type="cancel" class="btn btn-warning" onclick="window.location='/project/project-list/';return false;">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Save</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2').select2();
+
+        $('#addProjectForm').on('submit', function(event) {
+            if (!this.checkValidity()) {
+                event.preventDefault();
+                $(this).addClass('was-validated');
+            }
+        });
+    });
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!-- Include SweetAlert2 -->
+
+<script>
+    $(document).ready(function() {
+        $('.select2').select2();
+
+        // Store the previous valid end date
+        let previousEndDate = $('#end_date').val();
+
+        // When the end date is changed
+        $('#end_date').on('change', function() {
+            var startDate = new Date($('#start_date').val());
+            var endDate = new Date($('#end_date').val());
+
+            // If the selected end date is earlier than the start date
+            if (endDate < startDate) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Date Selection',
+                    text: 'End date cannot be earlier than the start date. Please select a valid end date.',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(function() {
+                    // Restore the previous valid end date after clicking OK
+                    $('#end_date').val(previousEndDate);
+                });
+            } else {
+                // Update the previous valid end date if the selection is valid
+                previousEndDate = $('#end_date').val();
+            }
+        });
+
+        // Optionally, handle start date changes as well
+        $('#start_date').on('change', function() {
+            var startDate = new Date($('#start_date').val());
+            var endDate = new Date($('#end_date').val());
+
+            // If the selected end date is earlier than the new start date
+            if (endDate && endDate < startDate) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Date Selection',
+                    text: 'End date cannot be earlier than the start date. Please select a valid end date.',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(function() {
+                    // Restore the previous valid end date after clicking OK
+                    $('#end_date').val(previousEndDate);
+                });
+            }
+        });
+    });
+</script>
+
+{% endblock %}

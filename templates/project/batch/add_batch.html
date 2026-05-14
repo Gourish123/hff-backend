@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+    <style>
+        /* Custom styling for section headers */
+        .section-header {
+            display: inline-block;
+            margin-right: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 5px 10px;
+        }
+
+        .section-header-number {
+            font-weight: bold;
+            color: #555;
+            margin-right: 5px;
+            display: inline-block;
+            background-color: #6362e7;
+            color: white; /* Text color */
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .section-header.active {
+            color: #6362e7; 
+        }
+
+        .form-section {
+            margin-top: 20px;
+        }
+
+        .next-button {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        .form-control {
+            width: 100%;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .section-headers {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .section-header {
+            margin: 0 15px;
+            font-size: 16px;
+        }
+
+        .section-header a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .section-header.active {
+            font-weight: bold;
+        }
+    </style>
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                    <h4 class="mb-sm-0 font-size-18">{{ heading }}</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="">{{ pageview }}</a></li>
+                            <li class="breadcrumb-item active">{{ heading }}</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Section Headers with Links -->
+                        <div class="section-headers">
+                            <span class="section-header">
+                                <span class="section-header-number">1</span> Project Details
+                            </span>
+                            <span class="section-header">
+                                <span class="section-header active">
+                                    <span class="section-header-number">2</span> Batch
+                                </span>
+                            </span>
+                            <span class="section-header">
+                                <span class="section-header-number">3</span> Donor
+                            </span>
+                            <span class="section-header">
+                                <span class="section-header-number">4</span> Staff
+                            </span>
+                        </div>
+
+                        <!-- Form Section: Batch Details -->
+                        <div class="form-section">
+                            <form method="POST" action="" id="addBatchForm">
+                                {% csrf_token %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="batch_name">Batch Name<span class="required-field">*</span></label>
+                                        <input type="text" class="form-control" id="batch_name" name="batch_name" placeholder="Enter batch name" value="{{ form.instance.batch_name }}" required>
+                                        <div class="invalid-feedback">Please enter the batch name.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="component">Component<span class="required-field">*</span></label>
+                                        <select class="form-control select2" id="component" name="component" required>
+                                            <option value="" selected disabled>Select Component</option>
+                                            {% for component in component_data %}
+                                                <option value="{{ component.id }}">{{ component.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="invalid-feedback">Please select at least one component.</div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="start_date">Proposed Start Date<span class="required-field">*</span></label>
+                                        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ form.instance.start_date }}" required>
+                                        <div class="invalid-feedback">Please enter a start date.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="end_date">Proposed End Date<span class="required-field">*</span></label>
+                                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ form.instance.end_date }}" required>
+                                        <div class="invalid-feedback">Please enter an end date.</div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="batch_size">Batch Start Size<span class="required-field">*</span></label>
+                                        <input type="number" class="form-control" id="batch_size" name="batch_size" placeholder="Enter batch size" value="{{ form.instance.batch_size }}" required>
+                                        <div class="invalid-feedback">Please enter the batch size.</div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="tags">Tags/Keywords</label>
+                                        <input type="text" class="form-control" id="tags" name="tags" placeholder="Enter tags or keywords" value="{{ form.instance.tags }}">
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-12">
+                                        <label for="description">Description</label>
+                                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Enter description">{{ form.instance.description }}</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="row next-button mt-3">
+                                    <div class="col-md-12 text-end">
+                                        <button type="cancel" class="btn btn-warning" onclick="window.location='/project/batch-list/';return false;">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Next</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+<!-- Include jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Include Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- Include SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function() {
+        // Initialize Select2
+        $('.select2').select2({
+            placeholder: "Select Component",
+            allowClear: true,
+            width: '100%'
+        });
+    
+        $('#addProjectForm').on('submit', function(event) {
+            if (!this.checkValidity()) {
+                event.preventDefault();
+                $(this).addClass('was-validated');
+            }
+        });
+    
+        // Store the previous valid start and end dates
+        let previousEndDate = null;
+        let previousStartDate = null;
+    
+        // Variable to track if the warning alert has already been shown
+        let startDateAlertShown = false;
+    
+        // Prevent selecting the end date without first selecting the start date
+        $('#end_date').on('focus', function() {
+            // Check if start date is selected
+            if (!$('#start_date').val() && !startDateAlertShown) {
+                startDateAlertShown = true; // Set the alert flag to true
+    
+                // Show alert if start date is not selected
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Please select the Start Date first',
+                    text: 'You must select a Start Date before selecting the End Date.',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(() => {
+                    // Reset the alert shown flag after the user clicks OK
+                    startDateAlertShown = false;
+                });
+    
+                // Prevent the user from interacting with the end date
+                $(this).blur(); // Unfocus end date input
+            }
+        });
+    
+        // When the start date is changed
+        $('#start_date').on('change', function() {
+            let startDate = new Date($('#start_date').val());
+            let endDate = $('#end_date').val() ? new Date($('#end_date').val()) : null;
+    
+            previousStartDate = $('#start_date').val(); // Store valid start date
+    
+            // If the end date is already selected, check its validity
+            if (endDate && startDate > endDate) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Date Selection',
+                    text: 'Start date cannot be later than the end date. Please select a valid start date.',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(function() {
+                    // Restore the previous valid start date
+                    $('#start_date').val(previousStartDate);
+                });
+            }
+        });
+    
+        // When the end date is changed
+        $('#end_date').on('change', function() {
+            let startDate = new Date($('#start_date').val());
+            let endDate = new Date($('#end_date').val());
+    
+            // If end date is earlier than start date, show error
+            if (endDate < startDate) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Date Selection',
+                    text: 'End date cannot be earlier than the start date. Please select a valid end date.',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(function() {
+                    // Restore the previous valid end date
+                    $('#end_date').val(previousEndDate);
+                });
+            } else {
+                // Update the previous valid end date if the selection is valid
+                previousEndDate = $('#end_date').val();
+            }
+        });
+    });
+    </script>
+
+
+{% endblock %}

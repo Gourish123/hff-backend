@@ -1,0 +1,200 @@
+{% load static %} {% block sidebar %}
+    <!-- ========== Left Sidebar Start ========== -->
+    <div class="vertical-menu" style="background-color: #febb22;">
+      <div data-simplebar class="h-100">
+        <!--- Sidemenu -->
+        <div id="sidebar-menu">
+          <!-- Left Menu Start -->
+          <ul class="metismenu list-unstyled" id="side-menu">
+        <li class="menu-title" key="t-menu">Menu</li>
+
+        <li>
+          <a href="{% url 'web-dashboard' %}" class="waves-effect">
+            <i class="bx bx-home-circle"></i> 
+            <!-- <span class="badge rounded-pill bg-info float-end">04</span> -->
+            <span key="t-dashboards">Dashboards</span>
+          </a>
+          <!-- <ul class="sub-menu" aria-expanded="false">
+            <li><a href="# key="t-default">Default</a></li>
+            <li><a href="#" key="t-saas">Saas</a></li>
+            <li>
+              <a href="#" key="t-crypto">Crypto</a>
+            </li>
+            <li><a href="#" key="t-blog">Blog</a></li>
+          </ul> -->
+        </li>
+
+        <li>
+          <a href="javascript: void(0);" class="has-arrow waves-effect">
+            <i class="bx bxs-report"></i>
+            <span key="t-layouts">Reports</span>
+          </a>
+          <ul class="sub-menu" aria-expanded="false">
+            <li><a href="# key="t-default">Rural Eye Health</a></li>
+            <li><a href="# key="t-default">Urban Eye Health</a></li>
+            <li><a href="# key="t-default">Social Inclusion</a></li>
+            <li><a href="# key="t-default">Inclusive Education</a></li>
+            <li><a href="# key="t-default">Truckers</a></li>
+            <li><a href="# key="t-default">School eye health</a></li>
+            
+            
+          </ul>
+        </li>
+
+        
+        <li>
+          <a href="javascript: void(0);" class="has-arrow waves-effect">
+            <i class="bx bx-store"></i>
+            <span key="t-ecommerce">Data Approval</span>
+          </a>
+          <ul class="sub-menu" aria-expanded="false">
+            
+           
+            <li>
+              <a href="#" key="t-products">Review MPR</a>
+            </li>
+            <li>
+              <a href="#" key="t-product-detail"> Review QPR</a>
+            </li>
+           
+            
+          </ul>
+        </li>
+
+        
+        <li>
+          <a href="javascript: void(0);" class="has-arrow waves-effect">
+            <i class="bx bx-share-alt"></i>
+            <span key="t-multi-level">View Data Entry</span>
+          </a>
+          <ul class="sub-menu" aria-expanded="true">
+            <!-- <li>
+              <a href="javascript: void(0);" key="t-level-1-1">Rural Eye Health</a>
+            </li> -->
+
+            <li>
+              <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">Rural Eye Health</a>
+              <ul class="sub-menu" aria-expanded="true">
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-1">Level 2.1</a>
+              </li>
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-2">Level 2.2</a>
+              </li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">Urban Eye Health</a>
+              <ul class="sub-menu" aria-expanded="true">
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-1">Level 2.1</a>
+              </li>
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-2">Level 2.2</a>
+              </li>
+              </ul>
+            </li>
+            <li>
+              <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">Social Inclusion</a>
+              <ul class="sub-menu" aria-expanded="true">
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-1">Level 2.1</a>
+              </li>
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-2">Level 2.2</a>
+              </li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">Inclusive Education</a>
+              <ul class="sub-menu" aria-expanded="true">
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-1">Level 2.1</a>
+              </li>
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-2">Level 2.2</a>
+              </li>
+              </ul>
+            </li>
+            <li>
+              <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">Truckers</a>
+              <ul class="sub-menu" aria-expanded="true">
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-1">Level 2.1</a>
+              </li>
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-2">Level 2.2</a>
+              </li>
+              </ul>
+            </li>
+
+            <li>
+              <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">School eye health</a>
+              <ul class="sub-menu" aria-expanded="true">
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-1">Level 2.1</a>
+              </li>
+              <li>
+                <a href="javascript: void(0);" key="t-level-2-2">Level 2.2</a>
+              </li>
+              </ul>
+            </li>
+          </ul>
+        <li>
+              <a href="javascript: void(0);" class="has-arrow waves-effect">
+                  <i class="bx bxs-data"></i>
+                  <span key="t-multi-level">Data Entry</span>
+              </a>
+              <ul class="sub-menu" aria-expanded="true">
+                  <li>
+                      <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2">Rural Eye Health</a>
+                      <ul class="sub-menu" aria-expanded="true">
+                          <li><a href="{% url 'reh-infrastructure' %}" key="t-level-2-1">EH Infrastructure</a></li>
+                          <li><a href="javascript: void(0);" key="t-level-2-2">OutReach</a></li>
+                      </ul>
+                  </li>
+              </ul>
+          </li>
+
+
+        <li>
+          <a href="javascript: void(0);" class="has-arrow waves-effect">
+            <i class="bx bx-store"></i>
+            <span key="t-ecommerce">Administration</span>
+          </a>
+          <ul class="sub-menu" aria-expanded="false">
+            <li>
+              <a href="{% url 'userlist' %}"  key="t-products"> Users</a>
+            </li>
+            <li>
+              <a href="{% url 'partnerlist' %}" key="t-product-detail"> Partner</a>
+            </li>
+           
+            <li>
+              <a href="#" key="t-product-detail">Add Monthly Quarterly</a>
+            </li>
+            <li>
+              <a href="#" key="t-product-detail">New VC Registration</a>
+            </li>
+            <li>
+              <a href="#" key="t-product-detail"> New Donor Registration</a>
+            </li>
+            <li>
+              <a href="#" key="t-product-detail">Mapping Data</a>
+            </li>
+           
+            
+          </ul>
+        </li>
+
+
+        </li>
+          </ul>
+        </div>
+        <!-- Sidebar -->
+      </div>
+    </div>
+    <!-- Left Sidebar End -->
+{% endblock %}

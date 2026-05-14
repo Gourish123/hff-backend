@@ -1,0 +1,78 @@
+{% load static %}
+{% load urs_tags %}
+{% get_role_main_menus  request as main_menus %}
+{% block sidebar %}
+<div class="vertical-menu">
+    <div data-simplebar class="h-100">
+      <!--- Sidemenu -->
+
+<div id="sidebar-menu">
+                        <!-- Left Menu Start -->
+                        <ul class="metismenu list-unstyled" id="side-menu">
+                        {% for menu in main_menus.data %}
+                                {% if menu.sub_menu %}
+                                    <li>
+                                        <a href="javascript: void(0);" class="has-arrow waves-effect" style="color:#fff" aria-expanded="false">
+<!--                                            <i class="{{menu.icon}}"></i>-->
+                                            <span class="menu_text" key="t-multi-level">{{menu.name}}</span>
+                                        </a>
+                                        <ul class="sub-menu mm-collapse" aria-expanded="true">
+                                            {% for sub_menu in  menu.sub_menu %}
+                                                {% if sub_menu.sub_menu %}
+                                                    <li>
+                                                        <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2" style="color:#fff">{{sub_menu.name}}</a>
+                                                        <ul class="sub-menu mm-collapse" aria-expanded="true">
+                                                             {% for sub_sub_menu in sub_menu.sub_menu %}
+                                                                {% if sub_sub_menu.sub_menu %}
+
+                                                                    <li>
+                                                                        <a href="javascript: void(0);" class="has-arrow" key="t-level-1-2" style="color:#fff">{{sub_sub_menu.name}}</a>
+                                                                        <ul class="sub-menu mm-collapse" aria-expanded="true">
+                                                                             {% for sub_sub_sub_menu in sub_sub_menu.sub_menu %}
+                                                                                    <li><a href="{{sub_sub_sub_menu.backend_link}}" key="t-level-2-1" style="color:#fff">{{sub_sub_sub_menu.name}}</a></li>
+                                                                            {% endfor %}
+                                                                        </ul>
+                                                                    </li>
+
+                                                                {% else %}
+                                                                    <li><a href="{{sub_sub_menu.backend_link}}" key="t-level-2-1" style="color:#fff">{{sub_sub_menu.name}}</a></li>
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        </ul>
+                                                    </li>
+                                                {% else %}
+                                                    <li><a href="{{ sub_menu.backend_link }}" key="t-level-1-1" style="color:#fff">{{sub_menu.name}}</a></li>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </ul>
+                                    </li>
+                            {% else %}
+                                <li>
+                                    <a href="{{ menu.backend_link }}" class="waves-effect" aria-expanded="false">
+<!--                                        <i class="{{ menu.icon }}"></i>-->
+                                        <span key="t-chat">{{menu.name}}</span>
+                                    </a>
+                                </li>
+                            {% endif%}
+                        {% endfor %}
+                        </ul>
+                    </div>
+      </div>
+    </div>
+
+<style>
+
+    #sidebar-menu ul li ul.sub-menu li a {
+        /* sidebar submenu alignment ; 2.4rem was left padding  update to .5*/
+        padding: .4rem 1.5rem .4rem 2.4rem !important;
+
+      }
+
+     /*   #sidebar-menu ul li ul.sub-menu > li >  a {
+         fix alignment for submenu
+        display:flex;
+
+      } */
+</style>
+
+{% endblock %}

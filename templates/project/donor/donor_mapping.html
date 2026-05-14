@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+    <style>
+        /* Custom styling for section headers */
+        .section-header {
+            display: inline-block;
+            margin-right: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 5px 10px;
+        }
+
+        .section-header-number {
+            font-weight: bold;
+            color: #555;
+            margin-right: 5px;
+            display: inline-block;
+            background-color: #6362e7; 
+            color: white; 
+            width: 30px; 
+            height: 30px;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%; 
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .section-header.active {
+            color: #6362e7;
+        }
+
+        .form-section {
+            margin-top: 20px;
+        }
+
+        .next-button {
+            margin-top: 15px;
+            text-align: right;
+            color: rgba(247,202,0,1.00);
+        }
+
+        .form-control {
+            width: 100%;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .section-headers {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .section-header {
+            margin: 0 15px;
+            font-size: 16px;
+        }
+
+        .section-header a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .section-header.active {
+            font-weight: bold;
+        }
+    </style>
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <!-- <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                    <h4 class="mb-sm-0 font-size-18">{{ heading }}</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="">{{ pageview }}</a></li>
+                            <li class="breadcrumb-item active">{{ heading }}</li>
+                        </ol>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Section Headers with Links -->
+                        <div class="section-headers">
+                            <span class="section-header">
+                                <a href="{% url 'project-add' project_id=project_id %}">
+                                    <span class="section-header-number">1</span> Project Details
+                                </a>
+                            </span>
+                            <span class="section-header">
+                                <a href="{% url 'batch-list' project_id=project_id %}">
+                                    <span class="section-header-number">2</span> Batch
+                                </a>
+                            </span>
+                            <span class="section-header">
+                                <span class="section-header active">
+                                    <span class="section-header-number">3</span> Donor
+                                </span>
+                            </span>
+                            <span class="section-header">
+                                <a href="{% url 'staff-add' project_id=project_id %}">
+                                    <span class="section-header-number">4</span> Staff
+                                </a>
+                            </span>
+                        </div>
+                        <div class="form-section">
+                            <form method="POST" action="" id="donorMappingForm">
+                                {% csrf_token %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        
+                                        <div class="col-md-8">
+                                            <label for="donor">Donor<span class="required-field">*</span></label>
+                                            <select class="form-control select2" id="donor" name="donor[]" multiple="multiple" required>
+                                                {% for donor in donor_data %}
+                                                    <option value="{{ donor.id }}" 
+                                                        {% if donor.id in selected_donor_ids %} selected {% endif %}>
+                                                        {{ donor.name }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                            <div class="invalid-feedback">Please select at least one donor.</div>
+                                        </div>                                        
+                                    </div>
+                                    <div class="row next-button mt-3">
+                                        <div class="col-md-12 text-end">
+                                            <button type="cancel" class="btn btn-warning" onclick="window.location='/project/batch-list/{{project_id}}';return false;">Previous</button>
+                                    
+                                            <!-- Check if we are in edit mode and show the correct button -->
+                                            {% if is_edit %}
+                                                <button type="submit" class="btn btn-primary">Save</button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-primary">Next</button>
+                                            {% endif %}
+                                        </div>
+                                    </div>  
+                                </div>                                  
+                            </form>
+                        </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2').select2();
+
+        $('#donorMappingForm').on('submit', function(event) {
+            if (!this.checkValidity()) {
+                event.preventDefault();
+                $(this).addClass('was-validated');
+            }
+        });
+    });
+</script>
+
+{% endblock %}

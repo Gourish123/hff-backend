@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/css/select2.min.css" rel="stylesheet">
+    <style>
+        .table tbody tr td, .table tbody tr th {
+            padding: 8px;
+        }
+    </style>
+{% endblock %}
+
+{% block contents %}
+<div class="page-content">
+    <div class="container-fluid">
+        <div class="page-title">
+            <div class="row">
+                <div class="col-12 col-sm-6">
+                    <h3>{{heading}}</h3>
+                </div>
+                <div class="col-12 col-sm-6 btn-list">
+                    <ul>
+                        <li>
+                            <a href="{% url 'web-choice-add' question.id %}" data-bs-original-title title>
+                                <button class="btn btn-primary btn-lg" type="button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-plus">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    Add Choice
+                                </button>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title" style="font-size: 1.2rem;">Question: {{ question.text }}</h5>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Sl.No</th>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Correct Answer</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for choice in choices %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ choice.text }}</td>
+                                    <td>
+                                        <span class="badge badge-success">{{ choice.get_active_display }}</span>
+                                    </td>
+                                    <td>{{ choice.get_correct_answer_display }}</td>
+                                    <td>
+                                        <a href="{% url 'web-choice-edit' question.id choice.id %}" class="view-btn m-r-10 float-start m-t-10" title data-bs-toggle="tooltip" data-bs-placement="right" aria-label="Edit">
+                                            <i class="icon-pencil"></i>
+                                        </a>                                        
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4">No choices available.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_javascript %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-beta.1/js/select2.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2').select2({
+            minimumResultsForSearch: Infinity
+        });
+    });
+</script>
+{% endblock %}

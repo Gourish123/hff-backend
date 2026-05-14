@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade-X Mobile Order Document Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(255,255,255,0.9), transparent 35%),
+    linear-gradient(135deg, #ebe7e1 0%, #f5f2ed 45%, #e9e4dd 100%);
+  color: #111;
+  padding: 2rem 1rem;
+  min-height: 100vh;
+}
+
+.gx-card {
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 22px;
+  overflow: hidden;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.08),
+    0 2px 10px rgba(0,0,0,0.04);
+}
+
+/* Header */
+.gx-header {
+  background: linear-gradient(135deg, #111 0%, #222 100%);
+  padding: 1.25rem 1.8rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gx-header-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, #fff, #f0f0f0);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.gx-header h1 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.03em;
+}
+
+.gx-header-version {
+  margin-left: auto;
+  font-size: 11px;
+  color: #ddd;
+  font-family: 'DM Mono', monospace;
+  background: rgba(255,255,255,0.08);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Sections */
+.gx-section {
+  border-bottom: 1px solid #ece7e0;
+  padding: 1.5rem 1.8rem;
+  transition: background 0.2s ease;
+}
+
+.gx-section:hover {
+  background: rgba(250,248,245,0.55);
+}
+
+.gx-section:last-of-type {
+  border-bottom: none;
+}
+
+.gx-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8d847a;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gx-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ece7e0;
+}
+
+.gx-section-label svg {
+  width: 14px;
+  height: 14px;
+  stroke: #b4aca3;
+  fill: none;
+  stroke-width: 2;
+}
+
+/* Grid */
+.gx-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.gx-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.gx-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.gx-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.gx-grid-op { grid-template-columns: 110px 155px 1fr 155px; }
+
+.gx-tech-grid {
+  grid-template-columns: 1fr 1.5fr 1fr;
+}
+
+/* Fields */
+.gx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gx-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6d655c;
+}
+
+/* Inputs */
+.gx-input,
+.gx-select,
+.gx-textarea,
+.gx-multi-display {
+  width: 100%;
+  border: 1px solid #ddd7cf;
+  background: rgba(255,255,255,0.75);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  color: #111;
+  transition: all 0.18s ease;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
+}
+
+.gx-input:hover,
+.gx-select:hover,
+.gx-textarea:hover,
+.gx-multi-display:hover {
+  background: #fff;
+  border-color: #bdb3a8;
+}
+
+.gx-input:focus,
+.gx-select:focus,
+.gx-textarea:focus,
+.gx-multi-display.open {
+  background: #fff;
+  border-color: #111;
+  box-shadow:
+    0 0 0 4px rgba(17,17,17,0.06),
+    inset 0 1px 2px rgba(0,0,0,0.02);
+}
+
+.gx-input.large {
+  height: 56px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gx-input.tall {
+  height: 52px;
+}
+
+.gx-input.mono {
+  font-family: 'DM Mono', monospace;
+}
+
+.gx-textarea {
+  min-height: 90px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.gx-input::placeholder,
+.gx-textarea::placeholder {
+  color: #b8b0a6;
+}
+
+/* Select */
+.gx-select-wrap {
+  position: relative;
+}
+
+.gx-select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 32px;
+}
+
+.gx-select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #999;
+}
+
+/* Badge */
+.gx-badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gx-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #ddd7cf;
+  background: rgba(255,255,255,0.7);
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f564d;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.gx-badge:hover {
+  background: #fff;
+  border-color: #bdb3a8;
+  transform: translateY(-1px);
+}
+
+.gx-badge.active {
+  background: linear-gradient(135deg, #111, #2a2a2a);
+  color: #fff;
+  border-color: #111;
+}
+
+/* Multi dropdown */
+.gx-multi-wrap {
+  position: relative;
+}
+
+.gx-multi-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  min-width: 100%;
+  background: #fff;
+  border: 1px solid #ddd7cf;
+  border-radius: 14px;
+  display: none;
+  z-index: 100;
+  box-shadow:
+    0 10px 28px rgba(0,0,0,0.08),
+    0 2px 8px rgba(0,0,0,0.04);
+}
+
+.gx-multi-dropdown.open {
+  display: block;
+}
+
+.gx-multi-search {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 1px solid #ece7e0;
+  outline: none;
+  background: #faf8f5;
+}
+
+.gx-multi-list {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.gx-multi-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.gx-multi-list label:hover {
+  background: #faf8f5;
+}
+
+/* Footer */
+.gx-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 1.2rem 1.8rem;
+  background: linear-gradient(to right, #faf8f5, #f3efe9);
+  border-top: 1px solid #ece7e0;
+}
+
+/* Buttons */
+.gx-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid #ddd7cf;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.gx-btn:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.gx-btn-primary {
+  background: linear-gradient(135deg, #111, #2a2a2a);
+  color: #fff;
+  border: none;
+  padding: 10px 28px;
+}
+
+.gx-btn-primary:hover {
+  background: linear-gradient(135deg, #222, #000);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .gx-grid-4,
+  .gx-grid-3,
+  .gx-grid-op,
+  .gx-tech-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .gx-grid-4,
+  .gx-grid-3,
+  .gx-grid-2,
+  .gx-grid-op,
+  .gx-tech-grid,
+  .gx-conn-group {
+    grid-template-columns: 1fr !important;
+    display: grid !important;
+  }
+
+  .gx-header {
+    flex-wrap: wrap;
+  }
+
+  .gx-header-version {
+    margin-left: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="gx-card">
+
+  <!-- Header -->
+  <div class="gx-header">
+    <div class="gx-header-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <path d="M9 9h6M9 12h6M9 15h4"/>
+      </svg>
+    </div>
+    <h1>Grade-X Mobile Order Document Creator</h1>
+    <span class="gx-header-version">v1.0</span>
+  </div>
+
+  <!-- Section 1: Operation -->
+  <div class="gx-section">
+    <div class="gx-section-label">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      Operation
+    </div>
+
+    <div class="gx-grid gx-grid-op">
+      <div class="gx-field">
+        <label class="gx-label">Op. Number</label>
+        <input id="operation-number" type="text" class="gx-input mono" placeholder="e.g. 110">
+      </div>
+      <div class="gx-field">
+        <label class="gx-label">Op. Number (10 digits)</label>
+        <input id="operation-number-2" type="text" class="gx-input mono" placeholder="0000000000">
+      </div>
+      <div class="gx-field">
+        <label class="gx-label">Operation Name</label>
+        <input id="operation-number-3" type="text" class="gx-input large" placeholder="Enter full operation name...">
+        <input type="hidden" id="operation-name-key" name="operation-name-key">
+      </div>
+      <div class="gx-field">
+        <label class="gx-label">Existing Document</label>
+        <div class="gx-select-wrap">
+          <select id="existing-document" class="gx-select">
+            <option value="">-- Select --</option>
+            <option>E-mob operation</option>
+            <option>Engine operation</option>
+            <option>ART</option>
+            <option>WLO</option>
+            <option>EXC</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Version row below -->
+    <div style="display:flex; justify-content:flex-end; align-items:flex-end; gap:8px; margin-top:12px;">
+      <div class="gx-field" style="width:140px;">
+        <label class="gx-label">Version</label>
+        <input id="version" type="text" class="gx-input" placeholder="1.0">
+      </div>
+      <button class="gx-btn gx-btn-add" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Add
+      </button>
+    </div>
+  </div>
+
+  <!-- Section 2: Machine Configuration -->
+  <div class="gx-section">
+    <div class="gx-section-label">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 12h4M12 10v4"/></svg>
+      Machine Configuration
+    </div>
+
+    <div class="gx-grid gx-grid-4" style="margin-bottom:12px;">
+      <!-- Machine multi-select -->
+      <div class="gx-field">
+        <label class="gx-label">Machine</label>
+        <div class="gx-multi-wrap" id="machine-wrap">
+          <div class="gx-multi-display" id="machine-display" onclick="toggleMulti('machine')">
+            <span id="machine-display-text">Select Machine</span>
+            <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="gx-multi-dropdown" id="machine-dropdown">
+            <input type="text" class="gx-multi-search" id="machine-search" placeholder="Search machine..." oninput="filterMulti('machine')">
+            <div class="gx-multi-list" id="machine-list"></div>
+          </div>
+          <input type="hidden" id="machine" name="machine">
+        </div>
+      </div>
+
+      <!-- Models multi-select -->
+      <div class="gx-field">
+        <label class="gx-label">Models</label>
+        <div class="gx-multi-wrap" id="models-wrap">
+          <div class="gx-multi-display" id="models-display" onclick="toggleMulti('models')">
+            <span id="models-display-text">Select Models</span>
+            <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="gx-multi-dropdown" id="models-dropdown">
+            <input type="text" class="gx-multi-search" id="models-search" placeholder="Search model..." oninput="filterMulti('models')">
+            <div class="gx-multi-list" id="models-list"></div>
+          </div>
+          <input type="hidden" id="models" name="models">
+        </div>
+      </div>
+
+      <!-- Variant -->
+      <div class="gx-field">
+        <label class="gx-label">Variant</label>
+        <input id="variant" type="text" class="gx-input" placeholder="Select or type..." list="variant-list">
+        <datalist id="variant-list">
+          <option value="AHA"><option value="ART"><option value="CEQ"><option value="CEW">
+          <option value="CEX"><option value="COA"><option value="COS"><option value="CWL">
+          <option value="EXC"><option value="EXW"><option value="WLO"><option value="E-Mob"><option value="Eng">
+        </datalist>
+      </div>
+
+      <!-- User Level badges -->
+      <div class="gx-field">
+        <label class="gx-label">User Level</label>
+        <div class="gx-badge-row">
+          <span class="gx-badge" data-group="user-level" onclick="toggleBadge(this)">T1</span>
+          <span class="gx-badge" data-group="user-level" onclick="toggleBadge(this)">T2</span>
+          <span class="gx-badge" data-group="user-level" onclick="toggleBadge(this)">T3</span>
+          <span class="gx-badge" data-group="user-level" onclick="toggleBadge(this)">T4</span>
+          <span class="gx-badge" data-group="user-level" onclick="toggleBadge(this)">Unknown</span>
+        </div>
+        <input type="hidden" id="user-level" name="user-level">
+      </div>
+    </div>
+
+    <div class="gx-field">
+      <label class="gx-label">Variant Description</label>
+      <textarea id="variant-description" class="gx-textarea" placeholder="Describe the variant scope and applicability..."></textarea>
+    </div>
+  </div>
+
+  <!-- Section 3: Technical Specifications -->
+  <div class="gx-section">
+    <div class="gx-section-label">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Technical Specifications
+    </div>
+
+    <div class="gx-grid gx-tech-grid" style="margin-bottom:14px;">
+      <div class="gx-field">
+        <label class="gx-label">Electrical Architecture</label>
+        <div class="gx-badge-row">
+          <span class="gx-badge" data-group="electrical" onclick="toggleBadge(this)">Tea2</span>
+          <span class="gx-badge" data-group="electrical" onclick="toggleBadge(this)">Cea2+</span>
+          <span class="gx-badge" data-group="electrical" onclick="toggleBadge(this)">BP</span>
+          <span class="gx-badge" data-group="electrical" onclick="toggleBadge(this)">Unknown</span>
+        </div>
+        <input type="hidden" id="electrical-architecture" name="electrical-architecture">
+      </div>
+
+      <!-- Engine multi-select -->
+      <div class="gx-field">
+        <label class="gx-label">Engine</label>
+        <div class="gx-multi-wrap" id="engine-wrap">
+          <div class="gx-multi-display" id="engine-display" onclick="toggleMulti('engine')">
+            <span id="engine-display-text">Select Engine</span>
+            <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="gx-multi-dropdown" id="engine-dropdown">
+            <div class="gx-multi-list" id="engine-list"></div>
+          </div>
+          <input type="hidden" id="engine" name="engine">
+        </div>
+      </div>
+
+      <div class="gx-field">
+        <label class="gx-label">Power Train</label>
+        <div class="gx-badge-row">
+          <span class="gx-badge" data-group="powertrain" onclick="toggleBadge(this)">E-Mob</span>
+          <span class="gx-badge" data-group="powertrain" onclick="toggleBadge(this)">Engine</span>
+        </div>
+        <input type="hidden" id="power-train" name="power-train">
+      </div>
+    </div>
+
+    <div class="gx-conn-group">
+      <div class="gx-field">
+        <label class="gx-label">Support Platform</label>
+        <div class="gx-badge-row">
+          <span class="gx-badge" data-group="platform" onclick="toggleBadge(this)">Windows</span>
+          <span class="gx-badge" data-group="platform" onclick="toggleBadge(this)">Android</span>
+          <span class="gx-badge" data-group="platform" onclick="toggleBadge(this)">Web</span>
+          <span class="gx-badge" data-group="platform" onclick="toggleBadge(this)">iOS</span>
+        </div>
+        <input type="hidden" id="support-platform" name="support-platform">
+      </div>
+
+      <div class="gx-field">
+        <label class="gx-label">Supported Connections</label>
+        <div class="gx-badge-row">
+          <span class="gx-badge" data-group="connections" onclick="toggleBadge(this)">Direct Connection</span>
+          <span class="gx-badge" data-group="connections" onclick="toggleBadge(this)">Offline</span>
+          <span class="gx-badge" data-group="connections" onclick="toggleBadge(this)">Remote</span>
+        </div>
+        <input type="hidden" id="supported-connections" name="supported-connections">
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Documents -->
+  <div class="gx-section">
+    <div class="gx-section-label">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Documents
+    </div>
+    <div class="gx-grid gx-grid-2">
+      <div class="gx-field">
+        <label class="gx-label">Reference Documents</label>
+        <input id="reference-documents" type="text" class="gx-input tall" placeholder="Document references...">
+      </div>
+      <div class="gx-field">
+        <label class="gx-label">Approved Variants</label>
+        <input id="approved-variants" type="text" class="gx-input tall" placeholder="Approved variant list...">
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Approval -->
+  <div class="gx-section">
+    <div class="gx-section-label">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Approval
+    </div>
+    <div class="gx-grid gx-grid-3">
+      <div class="gx-field">
+        <label class="gx-label">Author</label>
+        <input id="author" type="text" class="gx-input" placeholder="Full name">
+      </div>
+      <div class="gx-field">
+        <label class="gx-label">Change Description</label>
+        <input id="approved-by" type="text" class="gx-input" placeholder="Brief change summary">
+      </div>
+      <div class="gx-field">
+        <label class="gx-label">Date of Approval</label>
+        <input id="date-of-approval" type="date" class="gx-input">
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="gx-footer">
+    <button class="gx-btn" type="button" onclick="clearForm()">Clear</button>
+    <button class="gx-btn gx-btn-primary" type="button" onclick="submitForm()">Next →</button>
+  </div>
+
+</div>
+
+<script>
+  // ── Badge toggles ──────────────────────────────────────────
+  function toggleBadge(el) {
+    el.classList.toggle('active');
+    const group = el.dataset.group;
+    const hiddenMap = {
+      'user-level': 'user-level',
+      'electrical': 'electrical-architecture',
+      'powertrain': 'power-train',
+      'platform': 'support-platform',
+      'connections': 'supported-connections'
+    };
+    const hiddenId = hiddenMap[group];
+    if (!hiddenId) return;
+    const values = Array.from(document.querySelectorAll(`.gx-badge[data-group="${group}"].active`))
+      .map(b => b.textContent.trim());
+    document.getElementById(hiddenId).value = values.join(',');
+  }
+
+  // ── Multi-select dropdowns ─────────────────────────────────
+  const openDropdowns = new Set();
+
+  function toggleMulti(id) {
+    const display = document.getElementById(id + '-display');
+    const dropdown = document.getElementById(id + '-dropdown');
+    const isOpen = dropdown.classList.contains('open');
+
+    // Close all
+    openDropdowns.forEach(d => {
+      document.getElementById(d + '-dropdown').classList.remove('open');
+      document.getElementById(d + '-display').classList.remove('open');
+    });
+    openDropdowns.clear();
+
+    if (!isOpen) {
+      dropdown.classList.add('open');
+      display.classList.add('open');
+      openDropdowns.add(id);
+      const search = document.getElementById(id + '-search');
+      if (search) search.focus();
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.gx-multi-wrap')) {
+      openDropdowns.forEach(d => {
+        document.getElementById(d + '-dropdown').classList.remove('open');
+        document.getElementById(d + '-display').classList.remove('open');
+      });
+      openDropdowns.clear();
+    }
+  });
+
+  function updateMultiDisplay(id, placeholder) {
+    const list = document.getElementById(id + '-list');
+    const checked = Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+    const displayText = document.getElementById(id + '-display-text');
+    const display = document.getElementById(id + '-display');
+    const hidden = document.getElementById(id);
+
+    if (checked.length === 0) {
+      displayText.textContent = placeholder;
+      display.classList.remove('has-value');
+      if (hidden) hidden.value = '';
+    } else {
+      displayText.textContent = checked.join(', ');
+      display.classList.add('has-value');
+      if (hidden) hidden.value = checked.join(',');
+    }
+  }
+
+  function addMultiOption(id, value, placeholder) {
+    const list = document.getElementById(id + '-list');
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = value;
+    cb.addEventListener('change', () => updateMultiDisplay(id, placeholder));
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(' ' + value));
+    list.appendChild(label);
+  }
+
+  function filterMulti(id) {
+    const query = document.getElementById(id + '-search').value.toLowerCase();
+    document.getElementById(id + '-list').querySelectorAll('label').forEach(lbl => {
+      lbl.style.display = lbl.textContent.toLowerCase().includes(query) ? '' : 'none';
+    });
+  }
+
+  function populateMachine(modelsData) {
+    Object.keys(modelsData).sort().forEach(key => addMultiOption('machine', key, 'Select Machine'));
+    document.getElementById('machine-list').addEventListener('change', () => {
+      const checked = Array.from(document.querySelectorAll('#machine-list input:checked')).map(cb => cb.value);
+      populateModels(modelsData, checked);
+      updateMultiDisplay('machine', 'Select Machine');
+    });
+  }
+
+  function populateModels(modelsData, selectedMachines) {
+    const list = document.getElementById('models-list');
+    const prevChecked = new Set(Array.from(list.querySelectorAll('input:checked')).map(cb => cb.value));
+    list.innerHTML = '';
+    const all = new Set();
+    selectedMachines.forEach(m => { if (modelsData[m]) modelsData[m].forEach(v => all.add(v)); });
+    Array.from(all).sort().forEach(model => {
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = model;
+      cb.checked = prevChecked.has(model);
+      cb.addEventListener('change', () => updateMultiDisplay('models', 'Select Models'));
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(' ' + model));
+      list.appendChild(label);
+    });
+    updateMultiDisplay('models', 'Select Models');
+  }
+
+  function populateEngine(engineData) {
+    const items = Array.isArray(engineData) ? engineData : Object.keys(engineData);
+    items.forEach(e => addMultiOption('engine', e, 'Select Engine'));
+  }
+
+  // ── Auto-populate from operation number ────────────────────
+  function setupAutoPopulate(operationData) {
+    document.getElementById('operation-number').addEventListener('input', function() {
+      const key = this.value;
+      if (operationData && operationData[key]) {
+        document.getElementById('operation-number-2').value = operationData[key][0] || '';
+        document.getElementById('operation-number-3').value = operationData[key][1] || '';
+      } else {
+        document.getElementById('operation-number-2').value = '';
+        document.getElementById('operation-number-3').value = '';
+      }
+    });
+
+    const opNameKey = document.getElementById('operation-name-key');
+    let timer;
+    const opName = document.getElementById('operation-number-3');
+    opName.addEventListener('input', function() {
+      opNameKey.value = '';
+      clearTimeout(timer);
+      const q = this.value.trim();
+      if (q.length < 2) return;
+      timer = setTimeout(() => {
+        fetch(`http://127.0.0.1:5000/get_purpose_suggestions?query=${encodeURIComponent(q)}`)
+          .then(r => r.json())
+          .then(results => {
+            const match = results.find(r => r.text === opName.value.trim());
+            if (match) opNameKey.value = match.key;
+          }).catch(() => {});
+      }, 400);
+    });
+    opName.addEventListener('blur', function() {
+      const q = this.value.trim();
+      if (!q || opNameKey.value) return;
+      fetch(`http://127.0.0.1:5000/get_purpose_suggestions?query=${encodeURIComponent(q)}`)
+        .then(r => r.json())
+        .then(results => {
+          const match = results.find(r => r.text === q);
+          if (match) opNameKey.value = match.key;
+        }).catch(() => {});
+    });
+  }
+
+  // ── Load existing data ────────────────────────────────────
+  async function loadExistingData(modelsData) {
+    try {
+      const res = await fetch('http://127.0.0.1:5000/get_order_document_data');
+      const data = await res.json();
+      if (!data || data.error) return;
+
+      const set = (id, val) => { if (val) document.getElementById(id).value = val; };
+      set('operation-number', data.operationNumber);
+      set('operation-number-2', data.operationNumber2);
+      set('operation-number-3', data.operationNumber3);
+      set('variant', data.variant);
+      set('variant-description', data.variantDescription);
+      set('reference-documents', data.referenceDocuments);
+      set('approved-variants', data.approvedVariants);
+      set('author', data.author);
+      set('approved-by', data.changeDescription);
+      set('date-of-approval', data.dateOfApproval);
+
+      const restoreBadges = (group, values) => {
+        if (!values) return;
+        const list = Array.isArray(values) ? values : values.split(',').map(v => v.trim());
+        list.forEach(val => {
+          const badge = document.querySelector(`.gx-badge[data-group="${group}"]`);
+          if (badge) {
+            document.querySelectorAll(`.gx-badge[data-group="${group}"]`).forEach(b => {
+              if (b.textContent.trim() === val) { b.classList.add('active'); }
+            });
+          }
+        });
+      };
+
+      restoreBadges('user-level', data.userLevel);
+      restoreBadges('electrical', data.electricalArchitecture);
+      restoreBadges('powertrain', data.powerTrain);
+      restoreBadges('platform', data.supportPlatform);
+      restoreBadges('connections', data.supportedConnections);
+
+      ['user-level', 'electrical-architecture', 'power-train', 'support-platform', 'supported-connections'].forEach(id => {
+        const groupMap = { 'user-level': 'user-level', 'electrical-architecture': 'electrical', 'power-train': 'powertrain', 'support-platform': 'platform', 'supported-connections': 'connections' };
+        const grp = groupMap[id];
+        const vals = Array.from(document.querySelectorAll(`.gx-badge[data-group="${grp}"].active`)).map(b => b.textContent.trim());
+        document.getElementById(id).value = vals.join(',');
+      });
+
+      if (data.machine && data.machine.length > 0) {
+        data.machine.forEach(val => {
+          const cb = document.querySelector(`#machine-list input[value="${val}"]`);
+          if (cb) cb.checked = true;
+        });
+        updateMultiDisplay('machine', 'Select Machine');
+        populateModels(modelsData, data.machine);
+      }
+
+      if (data.models && data.models.length > 0) {
+        setTimeout(() => {
+          data.models.forEach(val => {
+            const cb = document.querySelector(`#models-list input[value="${val}"]`);
+            if (cb) cb.checked = true;
+          });
+          updateMultiDisplay('models', 'Select Models');
+        }, 150);
+      }
+
+      if (data.engine && data.engine.length > 0) {
+        data.engine.forEach(val => {
+          const cb = document.querySelector(`#engine-list input[value="${val}"]`);
+          if (cb) cb.checked = true;
+        });
+        updateMultiDisplay('engine', 'Select Engine');
+      }
+    } catch (e) { console.error('Error loading existing data:', e); }
+  }
+
+  // ── Submit ─────────────────────────────────────────────────
+  async function submitForm() {
+    const formData = {
+      operationNumber: document.getElementById('operation-number').value,
+      operationNumber2: document.getElementById('operation-number-2').value,
+      operationNumber3: document.getElementById('operation-number-3').value,
+      operationNameKey: document.getElementById('operation-name-key').value,
+      version: document.getElementById('version').value,
+      machine: document.getElementById('machine').value.split(',').filter(v => v),
+      variant: document.getElementById('variant').value,
+      userLevel: document.getElementById('user-level').value,
+      models: document.getElementById('models').value.split(',').filter(v => v),
+      supportPlatform: document.getElementById('support-platform').value,
+      supportedConnections: document.getElementById('supported-connections').value.split(',').filter(v => v),
+      electricalArchitecture: document.getElementById('electrical-architecture').value.split(',').filter(v => v),
+      engine: document.getElementById('engine').value.split(',').filter(v => v),
+      powerTrain: document.getElementById('power-train').value.split(',').filter(v => v),
+      variantDescription: document.getElementById('variant-description').value,
+      referenceDocuments: document.getElementById('reference-documents').value,
+      approvedVariants: document.getElementById('approved-variants').value,
+      author: document.getElementById('author').value,
+      changeDescription: document.getElementById('approved-by').value,
+      dateOfApproval: document.getElementById('date-of-approval').value,
+    };
+    try {
+      const res = await fetch('http://127.0.0.1:5000/save_data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (res.ok) {
+        window.location.href = 'page2.html';
+      } else {
+        alert('Failed to submit: ' + res.statusText);
+      }
+    } catch (e) {
+      alert('Error: ' + e.message);
+    }
+  }
+
+  // ── Clear ──────────────────────────────────────────────────
+  function clearForm() {
+    ['operation-number','operation-number-2','operation-number-3','operation-name-key',
+     'version','variant','variant-description','reference-documents','approved-variants',
+     'author','approved-by','date-of-approval','machine','models','engine',
+     'user-level','electrical-architecture','power-train','support-platform','supported-connections']
+      .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+
+    document.querySelectorAll('.gx-badge.active').forEach(b => b.classList.remove('active'));
+    ['machine','models','engine'].forEach(id => {
+      document.getElementById(id + '-list').querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      const placeholder = { machine: 'Select Machine', models: 'Select Models', engine: 'Select Engine' };
+      updateMultiDisplay(id, placeholder[id]);
+    });
+  }
+
+  // ── Init ───────────────────────────────────────────────────
+  async function init() {
+    let operationData = {}, modelsData = {}, engineData = [];
+    try {
+      const [opRes, modRes, engRes] = await Promise.all([
+        fetch('http://127.0.0.1:5000/get_result_data'),
+        fetch('http://127.0.0.1:5000/get_models_data'),
+        fetch('http://127.0.0.1:5000/get_engines'),
+      ]);
+      if (opRes.ok) operationData = await opRes.json();
+      if (modRes.ok) modelsData = await modRes.json();
+      if (engRes.ok) engineData = await engRes.json();
+    } catch (e) { console.warn('Could not reach server:', e.message); }
+
+    populateMachine(modelsData);
+    populateEngine(engineData);
+    setupAutoPopulate(operationData);
+    loadExistingData(modelsData);
+  }
+
+  init();
+</script>
+</body>
+</html>

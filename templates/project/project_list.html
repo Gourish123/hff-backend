@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+
+{% endblock %}
+
+{% block contents %}
+<div>
+  <div class="container-fluid">
+    <div class="page-title">
+      <div class="row">
+        <div class="col-12 col-sm-6">
+          <h3>Project List</h3>
+        </div>
+        
+        <div class="col-12 col-sm-6 btn-list">
+            <ul>
+                <li>
+                    <a href="{% url 'project-add' %}" data-bs-original-title title>
+                        <button class="btn btn-primary btn-lg" type="button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-plus">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Add Project
+                        </button>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+  <!-- Container-fluid starts-->
+  <div class="container-fluid">
+    <div class="row">
+      <!-- table section starts -->
+      <div class="col-sm-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="display" id="basic-1">
+                <thead>
+                  <tr>
+                    <th>SN</th>
+                    <th>Project Name</th>
+                    <th>Component</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Donor</th>
+                    <th>Participant</th>
+                    <th>Status</th>
+                    <th>Location</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for i in data %}
+                  <tr>
+                      <td>{{ forloop.counter }}</td>
+                      <td>{{ i.project_name }}</td>
+                      <td>{{ i.component }}</td>
+                      <td>{{ i.start_date|date:"Y-m-d" }}</td>
+                      <td>{{ i.end_date|date:"Y-m-d" }}</td>
+                      <td>{{ i.donor }}</td>
+                      <td>{{ i.trainee_type }}</td>
+                      <td> <span class="badge badge-info">{{  i.status }}</span></td>
+                      <td>{{ i.location }}</td>
+                      <td>
+                          {% if PM_role %}
+                            <a href="{% url 'batch-list' i.id %}" class="view-btn m-r-10 float-start m-t-10" title data-bs-toggle="tooltip" data-bs-placement="right" aria-label="View">
+                                <i class="icon-eye"></i>
+                            </a> 
+                          {% else %}
+                            <a href="{% url 'project-add' i.id %}" class="view-btn m-r-10 float-start m-t-10" title data-bs-toggle="tooltip" data-bs-placement="right" aria-label="Edit">
+                                <i class="icon-pencil"></i>
+                            </a> 
+                            <a href="{% url 'project-view' i.id %}" class="view-btn m-r-10 float-start m-t-10" title data-bs-toggle="tooltip" data-bs-placement="right" aria-label="View">
+                                <i class="icon-eye"></i>
+                            </a> 
+                          {% endif %}
+                      </td>
+                  </tr>
+                  {% endfor %}
+              </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- table section ends -->
+
+      <!-- form fields starts -->
+      <div class="col-sm-12" style="display: none;">
+        <div class="card">
+          <!-- <div class="card-header pb-0">
+                    <h5>Basic form control</h5>
+                  </div> -->
+          <form class="form theme-form">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="form-label">First name</label>
+                  <input class="form-control" type="text" value="" required="">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Last name</label>
+                  <input class="form-control" type="text" value="" required="">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Last name</label>
+                  <input class="form-control" type="text" value="" required="">
+                </div>
+              </div>
+
+            </div>
+            <div class="card-footer text-end">
+              <button class="btn btn-primary" type="submit">Submit</button>
+              <input class="btn btn-light" type="reset" value="Cancel">
+            </div>
+          </form>
+        </div>
+
+      </div>
+      <!-- form fields ends -->
+    </div>
+  </div>
+  <!-- Container-fluid Ends-->
+</div>
+<!-- footer start-->
+
+</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,97 @@
+{% load static %} 
+{% load urs_tags %}
+{% block sidebar %}
+<div class="vertical-menu">
+    <div data-simplebar class="h-100">
+      <!--- Sidemenu -->
+      <div id="sidebar-menu">
+        <!-- Left Menu Start -->
+        <ul class="metismenu list-unstyled" id="side-menu">
+                  
+            {% get_menu_list as menu %}
+<!-- Sightssaver menu -->
+
+            {% for id, i in menu.items %}
+                {% with i.slug|make_string:"view" as keystrings %}
+                    {% get_sub_menus id as sub_menu %}
+                    {% if sub_menu %}
+                        <li class="mm-active">
+                            {% if request.user.is_superuser or request|has_permission_for_action:keystrings %}
+                            <a href="{{ i.backend_link }}" class="has-arrow waves-effect" aria-expanded="false">
+                                <i class="{{ i.icon }}"></i>
+                                <span key="t-chat">{{ i.name }}</span>
+                            </a>
+                            {% endif %}
+                            <ul class="sub-menu mm-collapse" aria-expanded="false">
+                                {% for sub_id, j in sub_menu.items %}
+                                    {% with j.slug|make_string:"view" as sub_keystrings %}
+                                        {% if request.user.is_superuser or request|has_permission_for_action:sub_keystrings %}
+                                        <li class="{% if j.name == heading %} mm-active {% endif %}">
+                                            {% get_sub_menus sub_id as sub_sub_menu %}
+                                            {% if sub_sub_menu %}
+                                                <a href="{{ j.backend_link }}" class="has-arrow" aria-expanded="false">
+                                                    <i class="{{ j.icon }}"></i>
+                                                    <span>{{ j.name }}</span>
+                                                </a>
+                                                <ul class="sub-menu mm-collapse" aria-expanded="false">
+                                                    {% for sub_sub_id, k in sub_sub_menu.items %}
+                                                        {% with k.slug|make_string:"view" as sub_sub_keystrings %}
+                                                            {% if request.user.is_superuser or request|has_permission_for_action:sub_sub_keystrings %}
+                                                            <li class="{% if k.name == heading %} mm-active {% endif %}">
+                                                                <a href="{{ k.backend_link }}" aria-expanded="false">
+                                                                    <i class="{{ k.icon }}"></i>
+                                                                    <span>{{ k.name }}</span>
+                                                                </a>
+                                                            </li>
+                                                            {% endif %}
+                                                        {% endwith %}
+                                                    {% endfor %}
+                                                </ul>
+                                            {% else %}
+                                                <a href="{{ j.backend_link }}" aria-expanded="false">
+                                                    <i class="{{ j.icon }}"></i>
+                                                    <span>{{ j.name }}</span>
+                                                </a>
+                                            {% endif %}
+                                        </li>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="mm-active">
+                            {% if request.user.is_superuser or request|has_permission_for_action:keystrings %}
+                            <a href="{{ i.backend_link }}" class="waves-effect fw-bold font-size-14" aria-expanded="false">
+                                <i class="{{ i.icon }}"></i>
+                                <span key="t-chat">{{ i.name }}</span>
+                            </a>
+                            </li>
+                            {% endif %}
+                    {% endif %}
+                {% endwith %}
+            {% endfor %}
+            
+        </ul>
+          </div>
+      </div>
+    </div>
+
+<style>
+
+    #sidebar-menu ul li ul.sub-menu li a {
+        /* sidebar submenu alignment ; 2.4rem was left padding  update to .5*/
+        padding: .4rem 1.5rem .4rem 2.4rem !important;
+        
+      }
+      
+     /*   #sidebar-menu ul li ul.sub-menu > li >  a {
+         fix alignment for submenu 
+        display:flex;
+        
+      } */ 
+</style>
+
+{% endblock %}
+
+
